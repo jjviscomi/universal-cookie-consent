@@ -1,0 +1,337 @@
+---
+title: Configuration
+description: Complete guide to configuring Universal Cookie Consent
+---
+
+Universal Cookie Consent is highly configurable to match your specific needs. This guide covers all configuration options in detail.
+
+## Configuration Structure
+
+The main configuration object has these top-level properties:
+
+```typescript
+interface ConsentConfig {
+  categories: Record<string, CategoryConfig>;
+  regions?: string[];
+  defaultConsent?: Partial<ConsentState>;
+  banner?: BannerConfig;
+  position?: Position;
+  theme?: 'light' | 'dark';
+  language?: string;
+  storage?: StorageConfig;
+  onInit?: (consent: CookieConsent) => void;
+  onConsent?: (state: ConsentState) => void;
+  onReject?: (categories: string[]) => void;
+  onUpdate?: (state: ConsentState) => void;
+  onWithdraw?: () => void;
+}
+```
+
+## Categories Configuration
+
+Categories define the types of cookies on your site. Each category must have a unique key:
+
+```javascript
+categories: {
+  necessary: {
+    label: 'Necessary Cookies',
+    description: 'Required for core functionality',
+    required: true,              // Can't be unchecked
+    cookies: ['session_id'],     // Specific cookie names
+  },
+  analytics: {
+    label: 'Analytics',
+    description: 'Help us improve our site',
+    cookies: ['_ga', '_gat', '_gid'],
+  },
+  marketing: {
+    label: 'Marketing',
+    description: 'Personalized advertising',
+    cookies: ['fb_pixel', 'gtag'],
+  },
+}
+```
+
+### Category Properties
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `label` | `string` | Yes | Display name for the category |
+| `description` | `string` | No | Human-readable description |
+| `required` | `boolean` | No | Whether this category is mandatory (default: false) |
+| `cookies` | `string[]` | No | List of specific cookie names in this category |
+
+## Region Configuration
+
+Specify which regions/regulations apply to your site:
+
+```javascript
+regions: ['EU', 'CA', 'BR', 'JP']
+```
+
+Supported regions:
+- `EU` - European Union (GDPR + ePrivacy)
+- `UK` - United Kingdom (UK GDPR + PECR)
+- `CA` - California (CCPA/CPRA)
+- `BR` - Brazil (LGPD)
+- `CN` - China (PIPL)
+- `ZA` - South Africa (POPIA)
+- `TH` - Thailand (PDPA)
+- `SG` - Singapore (PDPA)
+- `JP` - Japan (APPI)
+- `KR` - South Korea (PIPA)
+- `IN` - India (DPDP)
+- `AU` - Australia (Privacy Act)
+- `NZ` - New Zealand (Privacy Act 2020)
+- `CA_PIPEDA` - Canada (PIPEDA)
+- `ID` - Indonesia (Law 27/2022)
+
+The library automatically applies the correct consent model (opt-in vs opt-out) and requirement for each region.
+
+## Default Consent State
+
+Set the initial consent state for new users:
+
+```javascript
+defaultConsent: {
+  necessary: true,        // Always true for necessary cookies
+  analytics: false,       // Require explicit opt-in
+  marketing: false,
+  functional: false,
+}
+```
+
+## Banner Configuration
+
+Customize the banner text and appearance:
+
+```javascript
+banner: {
+  // Text content
+  title: 'Cookie Consent',
+  description: 'We use cookies to enhance your experience and analyze traffic.',
+  learnMoreUrl: '/cookies',
+  privacyUrl: '/privacy-policy',
+
+  // Button labels
+  acceptButton: 'Accept All',
+  rejectButton: 'Reject All',
+  manageButton: 'Manage Preferences',
+  saveButton: 'Save Preferences',
+  acceptNecessaryButton: 'Accept Necessary Only',
+
+  // Display options
+  showNecessaryToggle: true,
+  showFunctionalToggle: true,
+  showAnalyticsToggle: true,
+  showMarketingToggle: true,
+}
+```
+
+### Banner Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `title` | `string` | Banner heading |
+| `description` | `string` | Main banner text |
+| `learnMoreUrl` | `string` | Link to cookie explanation |
+| `privacyUrl` | `string` | Link to privacy policy |
+| `acceptButton` | `string` | Label for accept all button |
+| `rejectButton` | `string` | Label for reject button |
+| `manageButton` | `string` | Label for preferences button |
+| `saveButton` | `string` | Label for save button in preferences modal |
+
+## Position Configuration
+
+Control where the banner appears:
+
+```javascript
+// Preset positions
+position: 'bottom-center'  // bottom-center, bottom-left, bottom-right, top-center, top-left, top-right
+```
+
+Available positions:
+- `top-left`
+- `top-center`
+- `top-right`
+- `bottom-left`
+- `bottom-center`
+- `bottom-right`
+
+## Theme Configuration
+
+Control the visual appearance:
+
+```javascript
+// Built-in themes
+theme: 'light'  // 'light' or 'dark'
+
+// Or custom theme object
+theme: {
+  primary: '#0066cc',
+  background: '#ffffff',
+  text: '#333333',
+  border: '#e0e0e0',
+}
+```
+
+## Language and Translations
+
+Set the interface language:
+
+```javascript
+language: 'en'  // 'en', 'es', 'fr', 'de', 'it', 'pt', 'ja', 'zh', etc.
+
+// Or provide custom translations
+translations: {
+  en: {
+    title: 'Custom Title',
+    description: 'Custom description',
+    acceptButton: 'I Agree',
+  },
+  fr: {
+    title: 'Consentement aux cookies',
+    description: 'Nous utilisons des cookies...',
+  },
+}
+```
+
+Supported languages include:
+- English (en)
+- Spanish (es)
+- French (fr)
+- German (de)
+- Italian (it)
+- Portuguese (pt)
+- Japanese (ja)
+- Chinese (zh)
+- Korean (ko)
+- Thai (th)
+- And more...
+
+## Storage Configuration
+
+Configure where and how consent is stored:
+
+```javascript
+storage: {
+  type: 'localStorage',     // 'localStorage', 'sessionStorage', 'cookies'
+  key: 'user_cookie_consent',
+  expirationDays: 365,
+}
+```
+
+### Storage Options
+
+- **localStorage**: Persists across browser sessions (recommended)
+- **sessionStorage**: Clears when browser closes
+- **cookies**: Stored as HTTP cookie with custom expiration
+
+## Callback Hooks
+
+React to consent events:
+
+```javascript
+const config = {
+  onInit: (consent) => {
+    // Called when library initializes
+    console.log('Consent system ready');
+  },
+
+  onConsent: (state) => {
+    // Called when user accepts consent
+    console.log('Consent accepted:', state);
+  },
+
+  onReject: (categories) => {
+    // Called when user rejects categories
+    console.log('Rejected:', categories);
+  },
+
+  onUpdate: (state) => {
+    // Called when consent state changes
+    console.log('Consent updated:', state);
+  },
+
+  onWithdraw: () => {
+    // Called when user withdraws consent
+    console.log('Consent withdrawn');
+  },
+};
+```
+
+## Advanced Configuration Examples
+
+### GDPR-Strict Configuration
+
+For strict GDPR compliance in the EU:
+
+```javascript
+const gdprConfig = {
+  regions: ['EU'],
+  defaultConsent: {
+    necessary: true,
+    functional: false,
+    analytics: false,
+    marketing: false,
+  },
+  banner: {
+    title: 'We value your privacy',
+    description: 'We use cookies only with your consent. Learn more about how we use them.',
+    acceptButton: 'Accept',
+    rejectButton: 'Reject',
+  },
+  position: 'bottom-center',
+};
+```
+
+### Multi-Region Configuration
+
+For sites serving multiple regions:
+
+```javascript
+const multiRegionConfig = {
+  regions: ['EU', 'CA', 'BR'],
+  defaultConsent: {
+    necessary: true,
+    // Leave other categories to be determined by regulation
+  },
+  banner: {
+    title: 'Manage Your Preferences',
+    description: 'Your privacy choices are important to us. Select your preferences below.',
+  },
+};
+```
+
+### Dark Mode with Custom Styling
+
+```javascript
+const styledConfig = {
+  theme: {
+    primary: '#2563eb',
+    background: '#1f2937',
+    text: '#f3f4f6',
+    border: '#374151',
+  },
+  position: 'bottom-right',
+  banner: {
+    title: 'Privacy',
+    description: 'Your privacy matters.',
+  },
+};
+```
+
+## Configuration Best Practices
+
+1. **Be transparent**: Always provide accurate descriptions of cookie usage
+2. **Respect user choice**: Make rejecting as easy as accepting
+3. **Test thoroughly**: Verify behavior across regions and scenarios
+4. **Document decisions**: Keep records of your compliance choices
+5. **Update regularly**: Revise configuration as regulations evolve
+6. **User-test**: Validate that real users understand your banner
+
+## Next Steps
+
+- See [Customization](/guides/customization) for styling and advanced customization
+- Explore [API Reference](/api/configuration) for all option details
+- Check [Regulations](/regulations/overview) to understand regional requirements

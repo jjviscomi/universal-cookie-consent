@@ -1,0 +1,610 @@
+---
+title: CookieConsent API
+description: Complete API reference for the CookieConsent class
+---
+
+This page documents the complete API of the `CookieConsent` class, including all methods, properties, and events.
+
+## Class: CookieConsent
+
+The main class for managing user cookie consent.
+
+### Constructor
+
+```typescript
+new CookieConsent(config: ConsentConfig)
+```
+
+Creates a new CookieConsent instance with the provided configuration.
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  categories: {
+    necessary: { label: 'Necessary' },
+    analytics: { label: 'Analytics' },
+  },
+  regions: ['EU'],
+});
+```
+
+---
+
+## Methods
+
+### mount(selector: string): void
+
+Mount the consent banner to a DOM element.
+
+```javascript
+consent.mount('#app');
+consent.mount('body');
+```
+
+**Parameters:**
+- `selector` (string): CSS selector for the target element
+
+**Throws:** Error if element not found
+
+---
+
+### show(): void
+
+Display the consent banner.
+
+```javascript
+consent.show();
+```
+
+Becomes visible after mounting. Use this to show the banner after initial page load.
+
+---
+
+### hide(): void
+
+Hide the consent banner.
+
+```javascript
+consent.hide();
+```
+
+Banner can be shown again with `show()`.
+
+---
+
+### isVisible(): boolean
+
+Check if the banner is currently visible.
+
+```javascript
+if (consent.isVisible()) {
+  console.log('Banner is shown');
+}
+```
+
+**Returns:** true if banner is visible, false otherwise
+
+---
+
+### accept(): Promise<void>
+
+Accept all cookie categories and close the banner.
+
+```javascript
+await consent.accept();
+```
+
+Equivalent to clicking "Accept All" button.
+
+---
+
+### reject(): Promise<void>
+
+Reject all optional categories (keep only necessary) and close the banner.
+
+```javascript
+await consent.reject();
+```
+
+Equivalent to clicking "Reject All" button.
+
+---
+
+### grantConsent(state: Partial<ConsentState>): Promise<void>
+
+Grant consent for specific categories.
+
+```javascript
+await consent.grantConsent({
+  analytics: true,
+  marketing: false,
+});
+```
+
+**Parameters:**
+- `state` (Partial<ConsentState>): Categories to grant consent for
+
+**Note:** Cannot revoke necessary cookies
+
+---
+
+### revokeConsent(categories: string[]): Promise<void>
+
+Revoke consent for specific categories.
+
+```javascript
+await consent.revokeConsent(['marketing', 'analytics']);
+```
+
+**Parameters:**
+- `categories` (string[]): Category names to revoke
+
+---
+
+### withdraw(): Promise<void>
+
+Withdraw all consent and clear all consent-based cookies.
+
+```javascript
+await consent.withdraw();
+```
+
+Triggers the `withdraw` event. Users can easily withdraw consent.
+
+---
+
+### hasConsent(category: string): boolean
+
+Check if user has consented to a category.
+
+```javascript
+if (consent.hasConsent('analytics')) {
+  // Load analytics scripts
+  loadAnalytics();
+}
+```
+
+**Parameters:**
+- `category` (string): Category name
+
+**Returns:** true if consented, false otherwise
+
+---
+
+### hasConsentFor(...categories: string[]): boolean
+
+Check if user has consented to all specified categories.
+
+```javascript
+if (consent.hasConsentFor('analytics', 'marketing')) {
+  // Both consented to
+}
+```
+
+**Parameters:**
+- `...categories` (string[]): Category names
+
+**Returns:** true if all consented, false otherwise
+
+---
+
+### getConsentState(): ConsentState
+
+Get the current consent state.
+
+```javascript
+const state = consent.getConsentState();
+console.log(state);
+// { necessary: true, analytics: false, marketing: false }
+```
+
+**Returns:** Current consent state object
+
+---
+
+### getConsentHistory(): ConsentRecord[]
+
+Get the history of all consent changes.
+
+```javascript
+const history = consent.getConsentHistory();
+history.forEach(record => {
+  console.log(record.timestamp, record.state);
+});
+```
+
+**Returns:** Array of consent records with timestamps
+
+---
+
+### resetConsent(): Promise<void>
+
+Reset consent to default state (removes user choices).
+
+```javascript
+await consent.resetConsent();
+```
+
+---
+
+### updateConfig(config: Partial<ConsentConfig>): void
+
+Update configuration without reinitializing.
+
+```javascript
+consent.updateConfig({
+  banner: {
+    title: 'New Title',
+  },
+  language: 'es',
+});
+```
+
+**Parameters:**
+- `config` (Partial<ConsentConfig>): Config properties to update
+
+---
+
+### getConfig(): ConsentConfig
+
+Get the current configuration.
+
+```javascript
+const config = consent.getConfig();
+```
+
+**Returns:** Current configuration object
+
+---
+
+### on(event: string, callback: Function): void
+
+Listen to consent events.
+
+```javascript
+consent.on('consent', (state) => {
+  console.log('Consent given:', state);
+});
+```
+
+**Parameters:**
+- `event` (string): Event name
+- `callback` (Function): Event handler
+
+---
+
+### off(event: string, callback: Function): void
+
+Remove event listener.
+
+```javascript
+const handler = (state) => { /* ... */ };
+consent.on('consent', handler);
+consent.off('consent', handler);
+```
+
+**Parameters:**
+- `event` (string): Event name
+- `callback` (Function): Handler to remove
+
+---
+
+### emit(event: string, data?: any): void
+
+Emit a custom event.
+
+```javascript
+consent.emit('custom_event', { data: 'value' });
+```
+
+**Parameters:**
+- `event` (string): Event name
+- `data` (any): Optional event data
+
+---
+
+## Events
+
+### 'init'
+
+Fired when consent system initializes.
+
+```javascript
+consent.on('init', () => {
+  console.log('Consent system ready');
+});
+```
+
+---
+
+### 'consent'
+
+Fired when user gives consent.
+
+```javascript
+consent.on('consent', (state: ConsentState) => {
+  console.log('User consented to:', state);
+  // { necessary: true, analytics: true, marketing: false }
+});
+```
+
+---
+
+### 'reject'
+
+Fired when user rejects optional categories.
+
+```javascript
+consent.on('reject', (rejectedCategories: string[]) => {
+  console.log('User rejected:', rejectedCategories);
+  // ['analytics', 'marketing']
+});
+```
+
+---
+
+### 'withdraw'
+
+Fired when user withdraws consent.
+
+```javascript
+consent.on('withdraw', () => {
+  console.log('User withdrew consent');
+  // Clear all consent-based cookies
+});
+```
+
+---
+
+### 'update'
+
+Fired when consent state changes (after any update).
+
+```javascript
+consent.on('update', (state: ConsentState) => {
+  console.log('Consent updated:', state);
+});
+```
+
+---
+
+### 'show'
+
+Fired when banner becomes visible.
+
+```javascript
+consent.on('show', () => {
+  console.log('Banner shown');
+});
+```
+
+---
+
+### 'hide'
+
+Fired when banner is hidden.
+
+```javascript
+consent.on('hide', () => {
+  console.log('Banner hidden');
+});
+```
+
+---
+
+### 'storage_updated'
+
+Fired when consent is saved to storage.
+
+```javascript
+consent.on('storage_updated', (state: ConsentState) => {
+  console.log('Consent persisted:', state);
+});
+```
+
+---
+
+## Types
+
+### ConsentState
+
+```typescript
+interface ConsentState {
+  [categoryName: string]: boolean;
+  necessary?: boolean; // Always true
+  analytics?: boolean;
+  marketing?: boolean;
+  functional?: boolean;
+  [key: string]: boolean | undefined;
+}
+```
+
+Example:
+```javascript
+{
+  necessary: true,
+  analytics: false,
+  marketing: true,
+  custom_category: false
+}
+```
+
+---
+
+### ConsentRecord
+
+```typescript
+interface ConsentRecord {
+  timestamp: Date;
+  state: ConsentState;
+  source: 'user' | 'script' | 'default';
+  version: string;
+}
+```
+
+---
+
+### CategoryConfig
+
+```typescript
+interface CategoryConfig {
+  label: string;
+  description?: string;
+  required?: boolean;
+  cookies?: string[];
+  lawfulBasis?: string;
+  [key: string]: any;
+}
+```
+
+---
+
+## Examples
+
+### Basic Usage
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  categories: {
+    necessary: { label: 'Necessary' },
+    analytics: { label: 'Analytics' },
+    marketing: { label: 'Marketing' },
+  },
+});
+
+consent.mount('#app');
+consent.show();
+
+// Listen to consent
+consent.on('consent', (state) => {
+  if (state.analytics) {
+    // Load analytics
+    loadGoogleAnalytics();
+  }
+});
+```
+
+### Conditional Script Loading
+
+```javascript
+const loadTracking = () => {
+  if (consent.hasConsent('analytics')) {
+    // Wrap in timeout to avoid blocking
+    setTimeout(() => {
+      const script = document.createElement('script');
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=GA_ID';
+      document.head.appendChild(script);
+    }, 100);
+  }
+};
+
+consent.on('consent', loadTracking);
+consent.on('update', loadTracking);
+```
+
+### Custom Cookie Management
+
+```javascript
+const setCookieWithConsent = (name, value, category = 'marketing') => {
+  if (consent.hasConsent(category)) {
+    document.cookie = `${name}=${value}; path=/`;
+  } else {
+    // Mark for later if consent is given
+    sessionStorage.setItem(`pending_${name}`, value);
+  }
+};
+
+// When consent updates
+consent.on('update', (state) => {
+  if (state.marketing) {
+    // Set pending cookies
+    const pending = sessionStorage.getItem('pending_cookie');
+    if (pending) {
+      document.cookie = `pending_cookie=${pending}; path=/`;
+      sessionStorage.removeItem('pending_cookie');
+    }
+  }
+});
+```
+
+### Logging Consent
+
+```javascript
+consent.on('consent', async (state) => {
+  await fetch('/api/consent-log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      timestamp: new Date().toISOString(),
+      state,
+      url: window.location.href,
+      userAgent: navigator.userAgent,
+    }),
+  });
+});
+```
+
+### Preference Center
+
+```javascript
+// Show preferences modal
+const showPreferences = () => {
+  const state = consent.getConsentState();
+  showPreferenceModal({
+    current: state,
+    onSave: async (newState) => {
+      await consent.grantConsent(newState);
+      closeModal();
+    },
+  });
+};
+
+// Handle manage button
+consent.on('manage', showPreferences);
+```
+
+### Accessing Consent History
+
+```javascript
+const auditConsent = () => {
+  const history = consent.getConsentHistory();
+  console.table(history.map(record => ({
+    timestamp: record.timestamp.toISOString(),
+    necessary: record.state.necessary,
+    analytics: record.state.analytics,
+    marketing: record.state.marketing,
+  })));
+};
+```
+
+## Type Definitions
+
+For TypeScript users, full type definitions are included:
+
+```typescript
+import {
+  CookieConsent,
+  ConsentConfig,
+  ConsentState,
+  ConsentRecord,
+  CategoryConfig,
+} from '@universal-cookie-consent/core';
+
+const consent: CookieConsent = new CookieConsent({
+  categories: {
+    necessary: { label: 'Necessary' } as CategoryConfig,
+  },
+});
+
+const state: ConsentState = consent.getConsentState();
+const history: ConsentRecord[] = consent.getConsentHistory();
+```
+
+## Next Steps
+
+- See [Configuration](/api/configuration) for all config options
+- Check [Events](/api/events) for event details
+- Review [Integrations](/api/integrations) for third-party setup

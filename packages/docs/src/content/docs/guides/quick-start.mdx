@@ -1,0 +1,227 @@
+---
+title: Quick Start
+description: Install and set up Universal Cookie Consent in minutes
+---
+
+Get Universal Cookie Consent up and running in 5 minutes with this quick start guide.
+
+## Installation
+
+### Using npm
+
+```bash
+npm install @universal-cookie-consent/core
+```
+
+### Using yarn
+
+```bash
+yarn add @universal-cookie-consent/core
+```
+
+### Using pnpm
+
+```bash
+pnpm add @universal-cookie-consent/core
+```
+
+### Using CDN (UMD)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@universal-cookie-consent/core@latest/dist/index.umd.js"></script>
+```
+
+## Basic Usage
+
+### ES Module Import
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  categories: {
+    necessary: { label: 'Necessary' },
+    analytics: { label: 'Analytics' },
+    marketing: { label: 'Marketing' },
+  },
+});
+```
+
+### Script Tag (UMD)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@universal-cookie-consent/core@latest/dist/index.umd.js"></script>
+<script>
+  const consent = new window.UniversalCookieConsent.CookieConsent({
+    categories: {
+      necessary: { label: 'Necessary' },
+      analytics: { label: 'Analytics' },
+      marketing: { label: 'Marketing' },
+    },
+  });
+</script>
+```
+
+## Minimal Configuration Example
+
+Here's the absolute minimum to get a working consent banner:
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Define your cookie categories
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      description: 'Essential cookies for site functionality',
+      required: true, // Can't be unchecked
+    },
+    analytics: {
+      label: 'Analytics',
+      description: 'Helps us understand how you use our site',
+    },
+    marketing: {
+      label: 'Marketing',
+      description: 'Used for targeted advertising',
+    },
+  },
+
+  // Define which regions/regulations apply
+  regions: ['EU'],
+
+  // Customize the banner text
+  banner: {
+    title: 'Cookie Consent',
+    description: 'We use cookies to improve your experience.',
+    acceptButton: 'Accept All',
+    rejectButton: 'Reject',
+  },
+});
+
+// Show the banner
+consent.show();
+```
+
+## Full Configuration Example
+
+Here's a more complete setup with all major options:
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Define cookie categories
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      description: 'Required for site functionality and security',
+      required: true,
+    },
+    functional: {
+      label: 'Functional',
+      description: 'Remember your preferences and settings',
+    },
+    analytics: {
+      label: 'Analytics',
+      description: 'Help us improve by understanding user behavior',
+      cookies: ['_ga', '_gat', '_gid'],
+    },
+    marketing: {
+      label: 'Marketing',
+      description: 'Deliver personalized content and ads',
+      cookies: ['fb_pixel', 'gtag'],
+    },
+  },
+
+  // Specify applicable regulations
+  regions: ['EU', 'CA', 'BR'],
+
+  // Default consent state
+  defaultConsent: {
+    necessary: true,
+    functional: false,
+    analytics: false,
+    marketing: false,
+  },
+
+  // Banner configuration
+  banner: {
+    title: 'Your Privacy Matters',
+    description:
+      'We use cookies to enhance your experience, analyze site traffic, and personalize content.',
+    learnMoreUrl: '/privacy-policy',
+    privacyUrl: '/privacy-policy',
+    acceptButton: 'Accept All',
+    rejectButton: 'Reject All',
+    manageButton: 'Manage Preferences',
+  },
+
+  // Display settings
+  position: 'bottom-right',
+  theme: 'light',
+  language: 'en',
+
+  // Storage backend
+  storage: {
+    type: 'localStorage',
+    key: 'user_cookie_consent',
+  },
+
+  // Callback hooks
+  onInit: (consent) => {
+    console.log('Consent initialized');
+  },
+  onConsent: (consentState) => {
+    console.log('User gave consent:', consentState);
+  },
+  onReject: (rejectedCategories) => {
+    console.log('User rejected:', rejectedCategories);
+  },
+});
+
+// Render the banner to the DOM
+consent.mount('#app');
+
+// Show banner when ready
+consent.show();
+```
+
+## TypeScript Usage
+
+Universal Cookie Consent is fully typed with TypeScript:
+
+```typescript
+import { CookieConsent, ConsentConfig, ConsentState } from '@universal-cookie-consent/core';
+
+const config: ConsentConfig = {
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      required: true,
+    },
+    analytics: {
+      label: 'Analytics',
+    },
+  },
+  regions: ['EU'],
+};
+
+const consent: CookieConsent = new CookieConsent(config);
+
+// Event handlers are also typed
+consent.on('consent', (state: ConsentState) => {
+  console.log('Consent state:', state);
+});
+
+consent.on('reject', (categories: string[]) => {
+  console.log('Rejected categories:', categories);
+});
+```
+
+## Next Steps
+
+- **Learn more about configuration** in the [Configuration Guide](/guides/configuration)
+- **Customize the banner appearance** with the [Customization Guide](/guides/customization)
+- **Understand regulations** in the [Regulations Overview](/regulations/overview)
+- **Explore the complete API** in the [API Reference](/api/cookie-consent)

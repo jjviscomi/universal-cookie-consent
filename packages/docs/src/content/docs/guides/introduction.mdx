@@ -1,0 +1,121 @@
+---
+title: Introduction
+description: Get to know Universal Cookie Consent and why it exists
+---
+
+## What is Universal Cookie Consent?
+
+Universal Cookie Consent is a framework-agnostic, lightweight JavaScript library that provides a compliant cookie consent banner for your website or application. It simplifies the complex process of managing user consent across multiple global privacy regulations.
+
+Instead of building custom compliance solutions or using heavyweight libraries tied to specific frameworks, Universal Cookie Consent offers:
+
+- **One library, all regulations**: Support for 20+ privacy regulations out of the box
+- **Framework-agnostic**: Works with vanilla JavaScript, React, Vue, Svelte, and any other framework
+- **Lightweight**: Minimal bundle size with zero external dependencies
+- **Developer-friendly**: Simple API with TypeScript support and comprehensive documentation
+- **Production-ready**: Battle-tested compliance implementation used in production applications
+
+## Why Does This Project Exist?
+
+Privacy regulations are fragmenting across the globe. Each jurisdiction has unique requirements:
+
+- **Europe** requires explicit opt-in consent (GDPR, ePrivacy Directive)
+- **California** uses an opt-out model with special rules for minors (CCPA/CPRA)
+- **Brazil** has its own consent framework (LGPD)
+- **China** has distinct requirements (PIPL)
+- **Asia-Pacific** jurisdictions each have variations (PDPA, APPI, PIPA, DPDP)
+
+Developers face an overwhelming choice:
+- Build custom compliance solutions (expensive, high-risk)
+- Use framework-specific consent libraries (limits flexibility)
+- Use heavyweight all-in-one solutions (bloated, often overpriced)
+
+Universal Cookie Consent was built to provide a better option: **a small, focused library that handles complexity so you don't have to**.
+
+## Key Features
+
+### Regulatory Compliance
+- ✅ GDPR and ePrivacy Directive (EU)
+- ✅ UK GDPR and PECR
+- ✅ CCPA and CPRA (California)
+- ✅ LGPD (Brazil)
+- ✅ PIPL (China)
+- ✅ POPIA (South Africa)
+- ✅ PDPA (Thailand, Singapore)
+- ✅ APPI (Japan), PIPA (South Korea)
+- ✅ DPDP Act (India)
+- ✅ PIPEDA (Canada), and more
+
+### Technical Excellence
+- **Zero dependencies**: No external libraries, no bloat
+- **Framework-agnostic**: Vanilla JS core with optional framework adapters
+- **TypeScript**: Full type support for a better DX
+- **Minimal bundle**: ~8KB gzipped, tree-shakeable
+- **Performant**: Non-blocking, asynchronous consent management
+- **Accessible**: WCAG 2.1 AA compliant UI components
+
+### Developer Experience
+- Simple, intuitive API
+- Comprehensive documentation with examples
+- Extensive configuration options
+- Event system for custom integrations
+- Support for multiple consent storage backends
+- Multi-language support out of the box
+
+### Compliance Features
+- Granular consent management (per cookie category)
+- Consent withdrawal mechanism
+- Proper consent timestamps and versioning
+- Cookie blocking until consent (when needed)
+- Privacy notice integration
+- Do Not Sell / Do Not Distribute support
+
+## Supported Regulations at a Glance
+
+| Region | Regulation | Model | Category |
+|--------|-----------|-------|----------|
+| 🇪🇺 EU | GDPR | Opt-in | Strict |
+| 🇪🇺 EU | ePrivacy Directive | Opt-in | Strict |
+| 🇬🇧 UK | GDPR + PECR | Opt-in | Strict |
+| 🇨🇦 CA | CCPA/CPRA | Opt-out | Moderate |
+| 🇧🇷 BR | LGPD | Opt-in | Strict |
+| 🇨🇳 CN | PIPL | Opt-in | Strict |
+| 🇿🇦 ZA | POPIA | Opt-in | Strict |
+| 🇹🇭 TH | PDPA | Opt-in | Strict |
+| 🇯🇵 JP | APPI | Opt-in | Moderate |
+| 🇰🇷 KR | PIPA | Opt-in | Strict |
+| 🇮🇳 IN | DPDP | Opt-in | Moderate |
+| ... | And 10+ more | ... | ... |
+
+*See [Regulations Overview](/regulations/overview) for complete details.*
+
+## Framework-Agnostic Philosophy
+
+Universal Cookie Consent is built on a core principle: **the consent logic shouldn't care about your frontend framework**.
+
+This means:
+- **Vanilla JS works first**: The library starts as framework-agnostic JavaScript
+- **Adapters, not rewrites**: Framework integration is additive, not foundational
+- **Easy migration**: Switch frameworks without changing your consent layer
+- **No vendor lock-in**: Your consent data and logic stay under your control
+
+Whether you're using React, Vue, Svelte, Astro, Next.js, or nothing at all, Universal Cookie Consent works the same way.
+
+## A Note on Legal Compliance
+
+This library is designed to help with **technical compliance** with privacy regulations. However, **privacy law is complex** and **not all compliance is technical**.
+
+Before deploying Universal Cookie Consent:
+1. Review your privacy policy with legal counsel
+2. Ensure your data practices align with your privacy notice
+3. Verify that this library meets your specific regulatory requirements
+4. Document your compliance approach
+5. Test with real users and real consent flows
+
+This library provides the tools; you provide the judgment. See our [Legal Disclaimer](/legal/disclaimer) for full details.
+
+## Next Steps
+
+Ready to get started? Check out the [Quick Start](/guides/quick-start) guide to install and configure Universal Cookie Consent in under 5 minutes.
+
+Or dive deeper into how to [Configure](/guides/configuration) every aspect of the library to match your needs.

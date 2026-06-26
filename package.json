@@ -1,0 +1,33 @@
+{
+  "name": "universal-cookie-consent-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm -w packages/core run build",
+    "test": "npm -w packages/core run test",
+    "test:coverage": "npm -w packages/core run test:coverage",
+    "test:e2e": "npm -w packages/core run test:e2e",
+    "lint": "eslint packages/core/src --ext .ts",
+    "format": "prettier --write '**/*.{ts,tsx,json,md}'",
+    "docs:dev": "npm -w packages/docs run dev",
+    "docs:build": "npm -w packages/docs run build",
+    "typecheck": "npm -w packages/core run typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.59.1",
+    "eslint": "^9.25.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.0",
+    "serve": "14.2.6",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.30.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

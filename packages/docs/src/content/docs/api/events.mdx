@@ -1,0 +1,588 @@
+---
+title: Events
+description: Complete guide to consent events and event handling
+---
+
+Universal Cookie Consent emits events at key moments in the consent lifecycle, allowing you to react to user actions and consent changes.
+
+## Event System
+
+The CookieConsent class extends EventEmitter, providing a simple event system:
+
+```javascript
+// Listen to an event
+consent.on('event_name', (data) => {
+  console.log('Event fired:', data);
+});
+
+// Remove listener
+const handler = (data) => { /* ... */ };
+consent.on('event', handler);
+consent.off('event', handler);
+
+// Emit custom event
+consent.emit('custom_event', { custom: 'data' });
+```
+
+---
+
+## Lifecycle Events
+
+### 'init'
+
+Fired when the consent system initializes and is ready to use.
+
+**When it fires:** After configuration is applied and banner is ready
+
+**Event data:** None
+
+```javascript
+consent.on('init', () => {
+  console.log('Consent system initialized');
+  // Safe to call any consent methods now
+});
+```
+
+**Use cases:**
+- Load initial scripts after system ready
+- Check existing consent state
+- Display preferences modal
+
+---
+
+## Consent Events
+
+### 'consent'
+
+Fired when the user explicitly gives consent.
+
+**When it fires:** When user clicks "Accept All" or similar accept action
+
+**Event data:** ConsentState object
+
+```javascript
+consent.on('consent', (state) => {
+  console.log('Consent given:', state);
+  // { necessary: true, analytics: true, marketing: false }
+
+  if (state.analytics) {
+    loadAnalytics();
+  }
+});
+```
+
+**Data shape:**
+```typescript
+interface ConsentState {
+  [categoryName: string]: boolean;
+  necessary: true;
+  analytics?: boolean;
+  marketing?: boolean;
+  // ... custom categories
+}
+```
+
+---
+
+### 'reject'
+
+Fired when the user rejects optional categories.
+
+**When it fires:** When user clicks "Reject All" or deselects categories
+
+**Event data:** Array of rejected category names
+
+```javascript
+consent.on('reject', (rejectedCategories) => {
+  console.log('User rejected:', rejectedCategories);
+  // ['analytics', 'marketing']
+
+  // Clear any related cookies
+  rejectedCategories.forEach(category => {
+    clearCookiesFor(category);
+  });
+});
+```
+
+---
+
+### 'update'
+
+Fired whenever consent state changes (broad event for any update).
+
+**When it fires:** After any consent change (accept, reject, withdraw, etc.)
+
+**Event data:** Current ConsentState
+
+```javascript
+consent.on('update', (state) => {
+  console.log('Consent updated:', state);
+
+  // Sync with external services
+  updateAnalyticsConsent(state.analytics);
+  updateMarketingConsent(state.marketing);
+});
+```
+
+**Note:** This event fires after more specific events (consent, reject, etc.)
+
+---
+
+### 'withdraw'
+
+Fired when the user withdraws previously given consent.
+
+**When it fires:** When user clicks withdraw/revoke consent button
+
+**Event data:** None
+
+```javascript
+consent.on('withdraw', () => {
+  console.log('Consent withdrawn');
+
+  // Clear all consent-based cookies
+  clearAllConsentCookies();
+
+  // Disable tracking
+  disableAllTracking();
+});
+```
+
+---
+
+## UI Events
+
+### 'show'
+
+Fired when the consent banner becomes visible.
+
+**When it fires:** After `consent.show()` or banner auto-shows
+
+**Event data:** None
+
+```javascript
+consent.on('show', () => {
+  console.log('Banner is now visible');
+});
+```
+
+**Use cases:**
+- Track banner impressions
+- Focus management
+- Pause page interactions
+
+---
+
+### 'hide'
+
+Fired when the consent banner is hidden.
+
+**When it fires:** After `consent.hide()`, accept, reject, etc.
+
+**Event data:** None
+
+```javascript
+consent.on('hide', () => {
+  console.log('Banner hidden');
+  // Resume normal page interactions
+});
+```
+
+---
+
+### 'manage'
+
+Fired when user clicks to manage preferences.
+
+**When it fires:** When user clicks "Manage" or preferences button
+
+**Event data:** None
+
+```javascript
+consent.on('manage', () => {
+  // Show preferences modal
+  showPreferencesModal();
+});
+```
+
+---
+
+## Storage Events
+
+### 'storage_updated'
+
+Fired when consent is saved to storage.
+
+**When it fires:** After consent is persisted (localStorage, etc.)
+
+**Event data:** Current ConsentState
+
+```javascript
+consent.on('storage_updated', (state) => {
+  console.log('Consent saved to storage:', state);
+
+  // Track storage events
+  logEvent('consent_stored', { state });
+});
+```
+
+---
+
+### 'storage_cleared'
+
+Fired when consent is cleared from storage.
+
+**When it fires:** After withdrawal or reset
+
+**Event data:** None
+
+```javascript
+consent.on('storage_cleared', () => {
+  console.log('Consent removed from storage');
+});
+```
+
+---
+
+## Error Events
+
+### 'error'
+
+Fired when an error occurs.
+
+**When it fires:** When initialization or operations fail
+
+**Event data:** Error object
+
+```javascript
+consent.on('error', (error) => {
+  console.error('Consent error:', error.message);
+  // Handle error (show fallback UI, etc.)
+});
+```
+
+---
+
+## Interaction Events
+
+### 'category_toggled'
+
+Fired when user toggles a category checkbox.
+
+**When it fires:** When user checks/unchecks a category
+
+**Event data:** Object with category name and new state
+
+```javascript
+consent.on('category_toggled', (data) => {
+  console.log(`${data.category} set to ${data.enabled}`);
+  // { category: 'analytics', enabled: true }
+});
+```
+
+---
+
+### 'button_clicked'
+
+Fired when user clicks a banner button.
+
+**When it fires:** When any banner button is clicked
+
+**Event data:** Button name
+
+```javascript
+consent.on('button_clicked', (buttonName) => {
+  console.log(`User clicked: ${buttonName}`);
+  // 'accept', 'reject', 'manage', etc.
+
+  // Track button clicks
+  trackEvent('consent_button_click', { button: buttonName });
+});
+```
+
+---
+
+## Complete Event Flow Example
+
+Here's how events fire in typical user interactions:
+
+```javascript
+// User visits page
+consent.on('init', () => {
+  console.log('1. System ready');
+});
+
+// Banner shows
+consent.on('show', () => {
+  console.log('2. Banner shown');
+});
+
+// User clicks "Accept All"
+consent.on('button_clicked', (btn) => {
+  console.log('3. Button clicked:', btn); // 'accept'
+});
+
+consent.on('consent', (state) => {
+  console.log('4. Consent given:', state);
+});
+
+consent.on('storage_updated', (state) => {
+  console.log('5. Consent stored');
+});
+
+consent.on('update', (state) => {
+  console.log('6. Update event (fires last)');
+});
+
+consent.on('hide', () => {
+  console.log('7. Banner hidden');
+});
+```
+
+---
+
+## Advanced Event Patterns
+
+### Debouncing Rapid Updates
+
+Prevent too many updates firing:
+
+```javascript
+let updateTimeout;
+consent.on('update', (state) => {
+  clearTimeout(updateTimeout);
+  updateTimeout = setTimeout(() => {
+    // Process update only after 500ms of no changes
+    saveConsentToServer(state);
+  }, 500);
+});
+```
+
+### Event Delegation
+
+Handle multiple events with one handler:
+
+```javascript
+const handleConsentChange = (state) => {
+  console.log('Consent changed:', state);
+};
+
+consent.on('consent', handleConsentChange);
+consent.on('update', (state) => {
+  // Only if explicitly changed (not just init)
+  if (consent.getConsentHistory().length > 1) {
+    handleConsentChange(state);
+  }
+});
+```
+
+### Custom Event Integration
+
+Fire custom events for your app:
+
+```javascript
+consent.on('consent', (state) => {
+  // Fire custom event for your app
+  window.dispatchEvent(new CustomEvent('app:consent-changed', {
+    detail: state
+  }));
+});
+
+// Listen in your app
+window.addEventListener('app:consent-changed', (e) => {
+  console.log('Consent changed in app:', e.detail);
+});
+```
+
+### Conditional Event Handling
+
+Only react to specific changes:
+
+```javascript
+let lastState = consent.getConsentState();
+
+consent.on('update', (newState) => {
+  if (lastState.analytics !== newState.analytics) {
+    console.log('Analytics consent changed!');
+    updateAnalytics(newState.analytics);
+  }
+
+  lastState = newState;
+});
+```
+
+---
+
+## Event Listener Best Practices
+
+### 1. Add Listeners Early
+
+```javascript
+// Good: Add before mounting
+const consent = new CookieConsent(config);
+consent.on('init', handler);
+consent.mount('#app');
+
+// Avoid: Adding after complex initialization
+consent.mount('#app');
+consent.on('init', handler); // May have already fired
+```
+
+### 2. Clean Up Listeners
+
+```javascript
+const handler = (state) => { /* ... */ };
+
+// Add listener
+consent.on('update', handler);
+
+// Remove when done
+consent.off('update', handler);
+
+// Or use one-time listener
+consent.once('consent', (state) => {
+  console.log('First consent only');
+  // Automatically removed after firing once
+});
+```
+
+### 3. Avoid Side Effects in Listeners
+
+```javascript
+// Avoid: Heavy computation in listener
+consent.on('update', () => {
+  recomputeAnalytics(); // Too expensive
+});
+
+// Better: Use flag and process later
+consent.on('update', () => {
+  needsAnalyticsUpdate = true;
+});
+
+// Process periodically
+setInterval(() => {
+  if (needsAnalyticsUpdate) {
+    recomputeAnalytics();
+    needsAnalyticsUpdate = false;
+  }
+}, 1000);
+```
+
+### 4. Handle Errors
+
+```javascript
+consent.on('error', (error) => {
+  console.error('Consent system error:', error);
+  // Show user-friendly error message
+  showErrorNotification('Cookie consent error. Please try again.');
+});
+```
+
+---
+
+## Type-Safe Event Handling (TypeScript)
+
+```typescript
+import { CookieConsent, ConsentState } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent(config);
+
+// Typed event handlers
+consent.on('consent', (state: ConsentState) => {
+  // state is typed correctly
+  console.log(state.analytics); // OK
+  console.log(state.invalid);   // TypeScript error
+});
+
+consent.on('reject', (categories: string[]) => {
+  // categories is string array
+  categories.forEach(cat => {
+    console.log(cat.toLowerCase()); // OK
+  });
+});
+```
+
+---
+
+## Event Examples by Use Case
+
+### Analytics Integration
+
+```javascript
+consent.on('update', (state) => {
+  if (state.analytics) {
+    // Load analytics
+    window.gtag = window.gtag || function() {};
+    gtag('consent', 'update', {
+      'analytics_storage': 'granted',
+    });
+  }
+});
+```
+
+### Third-Party Script Management
+
+```javascript
+const scripts = {
+  analytics: {
+    src: 'https://www.googletagmanager.com/gtag/js',
+    category: 'analytics',
+  },
+  facebook: {
+    src: 'https://connect.facebook.net/pixel',
+    category: 'marketing',
+  },
+};
+
+consent.on('update', (state) => {
+  Object.entries(scripts).forEach(([name, config]) => {
+    if (state[config.category]) {
+      loadScript(name, config.src);
+    } else {
+      removeScript(name);
+    }
+  });
+});
+```
+
+### Server-Side Logging
+
+```javascript
+consent.on('storage_updated', async (state) => {
+  try {
+    await fetch('/api/consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        state,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+      }),
+    });
+  } catch (error) {
+    console.error('Failed to log consent:', error);
+  }
+});
+```
+
+### UI State Management
+
+```javascript
+consent.on('show', () => {
+  // Disable page scroll while banner visible
+  document.body.style.overflow = 'hidden';
+});
+
+consent.on('hide', () => {
+  // Re-enable scroll
+  document.body.style.overflow = 'auto';
+});
+```
+
+---
+
+## Next Steps
+
+- See [CookieConsent API](/api/cookie-consent) for method reference
+- Check [Integrations](/api/integrations) for third-party setup
+- Review [Configuration](/guides/configuration) for all options

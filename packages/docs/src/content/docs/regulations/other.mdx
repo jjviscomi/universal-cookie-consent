@@ -1,0 +1,596 @@
+---
+title: Other Regulations
+description: Comprehensive guide to privacy regulations beyond GDPR, CCPA, LGPD, and PIPL
+---
+
+Beyond the major regulations (GDPR, CCPA/CPRA, LGPD, PIPL), numerous other privacy laws govern cookie consent globally. This guide covers the remaining regulatory landscape.
+
+## Europe (Beyond GDPR)
+
+### UK GDPR + PECR
+
+**Full Name:** UK General Data Protection Regulation and Privacy and Electronic Communications Regulations
+
+**Jurisdiction:** United Kingdom
+
+**Enforced Since:** January 1, 2021 (post-Brexit)
+
+**Key Requirements:**
+- PECR requires consent for placing cookies on user devices
+- Consent must meet UK GDPR standards (freely given, specific, informed, unambiguous)
+- Positive action required (checkbox, link clicking)
+- Clear and comprehensive cookie information required
+
+**Model:** Strict opt-in
+
+**Penalties:** Up to £17.5 million or 4% of annual worldwide turnover (whichever is higher)
+
+**Unique aspects:**
+- Split between UK GDPR and PECR
+- Stricter than EU in some interpretations
+- ICO (Information Commissioner's Office) actively enforces
+
+### Other EU/EEA Countries
+
+Most EU/EEA countries apply GDPR similarly, but some have national variations:
+
+**Austria, Belgium, Czech Republic, Denmark, etc.:**
+- Follow GDPR framework
+- May have stricter national interpretations
+- Some add additional requirements
+
+**Implementation:** Configure Universal Cookie Consent with `regions: ['EU']` for all EU/EEA countries.
+
+---
+
+## Americas
+
+### Canada: PIPEDA + Quebec Law 25
+
+**Full Name:** Personal Information Protection and Electronic Documents Act
+
+**Jurisdiction:** Canada (federal and provincial)
+
+**Key Requirements:**
+- Consent required before collecting personal information
+- Transparent privacy practices
+- Individual access and correction rights
+- Security measures required
+- Accountability required
+
+**Model:** Opt-in for sensitive data
+
+**Penalties:** Up to CAD $15 million per violation (as of 2023)
+
+**Quebec Law 25 (2023):**
+- New law expanding privacy protections
+- Stricter penalties
+- More granular consent requirements
+- Enhanced individual rights
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['CA_PIPEDA'],
+  language: 'en', // or 'fr' for French
+});
+```
+
+### Mexico: LFPDPPP
+
+**Full Name:** Ley Federal de Protección de Datos Personales en Posesión de Particulares
+
+**Jurisdiction:** Mexico
+
+**Key Requirements:**
+- Consent required for personal data collection
+- Privacy notice required
+- Data minimization
+- Security measures
+- Accountability required
+
+**Model:** Opt-in
+
+**Penalties:** Up to 50,000 times the daily minimum wage
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['MX'],
+  language: 'es',
+});
+```
+
+### Brazil: LGPD
+
+(See dedicated [LGPD page](/regulations/lgpd))
+
+### Chile: Personal Data Protection Law
+
+**Jurisdiction:** Chile
+
+**Key Requirements:**
+- Consent for data collection
+- Transparency in data practices
+- Security measures
+- User rights (access, correction, deletion)
+
+**Model:** Opt-in
+
+**Enforcement:** Ongoing since enactment
+
+### Argentina: PDPL
+
+**Full Name:** Ley de Protección de Datos Personales
+
+**Jurisdiction:** Argentina
+
+**Key Requirements:**
+- Consent required
+- Transparency and disclosure
+- Security requirements
+- Data subject rights
+- Data Protection Authority oversight
+
+**Model:** Opt-in
+
+---
+
+## Asia-Pacific
+
+### Australia: Privacy Act + Australian Privacy Principles
+
+**Jurisdiction:** Australia
+
+**Key Requirements:**
+- Australian Privacy Principles (APPs) govern data handling
+- Privacy notice required (in plain language)
+- Consent requirements vary by sensitivity
+- User rights (access, correction, deletion)
+- Security measures required
+
+**Model:** Flexible (consent for sensitive data, various bases for other data)
+
+**Enforced By:** Office of the Australian Information Commissioner (OAIC)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['AU'],
+});
+```
+
+### Japan: APPI
+
+**Full Name:** Act on the Protection of Personal Information
+
+**Jurisdiction:** Japan
+
+**Key Requirements:**
+- Personal information must be obtained lawfully
+- Consent typically required
+- Notice and disclosure requirements
+- User rights (access, correction, deletion)
+- Security measures
+
+**Model:** Moderate opt-in
+
+**Enforced By:** Personal Information Protection Commission (PPC)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['JP'],
+  language: 'ja',
+});
+```
+
+### South Korea: PIPA
+
+**Full Name:** Personal Information Protection Act
+
+**Jurisdiction:** South Korea
+
+**Key Requirements:**
+- Consent required for personal information collection
+- Clear notice and disclosure
+- Technical and administrative safeguards
+- Third-party restrictions
+- User rights
+
+**Model:** Strict opt-in
+
+**Enforced By:** Korea Internet & Security Agency (KISA)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['KR'],
+  language: 'ko',
+});
+```
+
+### Thailand: PDPA
+
+**Full Name:** Personal Data Protection Act
+
+**Jurisdiction:** Thailand
+
+**Key Requirements:**
+- Consent required for personal data collection
+- Clear purposes and disclosure
+- Security measures
+- User rights (access, correction, deletion, objection)
+- Limited cross-border transfers
+
+**Model:** Opt-in
+
+**Enforced By:** Office of Personal Data Protection Committee (PDPC)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['TH'],
+  language: 'th',
+});
+```
+
+### Singapore: PDPA
+
+**Full Name:** Personal Data Protection Act
+
+**Jurisdiction:** Singapore
+
+**Key Requirements:**
+- Consent required for personal data collection
+- Legitimate interest basis allowed
+- Notice and transparency
+- Security requirements
+- Data accuracy and protection
+- User rights
+
+**Model:** Flexible (consent or legitimate interest)
+
+**Enforced By:** Personal Data Protection Commission (PDPC)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['SG'],
+});
+```
+
+### India: DPDP Act
+
+**Full Name:** Digital Personal Data Protection Act
+
+**Jurisdiction:** India
+
+**Key Requirements:**
+- Consent required for data collection
+- Clear purpose specification
+- Consent notice required
+- User rights (access, correction, deletion, portability)
+- Reasonable security measures
+- Restrictions on profiling and automated decision-making
+
+**Model:** Moderate opt-in
+
+**Enforced By:** Data Protection Board (to be established)
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['IN'],
+  language: 'en',
+});
+```
+
+### China: PIPL
+
+(See dedicated [PIPL page](/regulations/pipl))
+
+### Indonesia: Law 27 of 2022
+
+**Full Name:** Law on Personal Data Protection
+
+**Jurisdiction:** Indonesia
+
+**Key Requirements:**
+- Consent required for personal data processing
+- Privacy notice required
+- Data subject rights (access, correction, deletion)
+- Security measures
+- Cross-border transfer restrictions
+
+**Model:** Opt-in
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['ID'],
+  language: 'id',
+});
+```
+
+---
+
+## Africa & Middle East
+
+### South Africa: POPIA
+
+**Full Name:** Protection of Personal Information Act
+
+**Jurisdiction:** South Africa
+
+**Key Requirements:**
+- Lawful basis required (consent, contract, legal obligation, vital interest, public task, legitimate interest)
+- Transparency and accountability
+- Security and integrity
+- Data subject participation
+- User rights (access, correction, deletion, objection)
+
+**Model:** Consent or legitimate interest
+
+**Enforced By:** Information Regulator
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['ZA'],
+});
+```
+
+### UAE: PDPL
+
+**Full Name:** Personal Data Protection Law
+
+**Jurisdiction:** United Arab Emirates
+
+**Key Requirements:**
+- Consent for personal data processing
+- Privacy notice and transparency
+- Security measures
+- Legitimate interest basis allowed
+- User rights
+- Accountability
+
+**Model:** Consent or legitimate interest
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['AE'],
+  language: 'ar', // or 'en'
+  direction: 'rtl',
+});
+```
+
+### Israel: Privacy Protection Law
+
+**Jurisdiction:** Israel
+
+**Key Requirements:**
+- Consent for personal data collection
+- Privacy notice
+- Data security measures
+- Limited data retention
+- User rights
+
+**Model:** Opt-in
+
+### Other African Countries
+
+**Nigeria, Kenya, Egypt:** Privacy laws in development or recently enacted. Generally require:
+- Consent for personal data
+- Privacy transparency
+- Security measures
+- User rights
+
+---
+
+## Oceania
+
+### New Zealand: Privacy Act 2020
+
+**Jurisdiction:** New Zealand
+
+**Key Requirements:**
+- Privacy Principles framework
+- Consent for sensitive information
+- Transparency requirements
+- Data accuracy and security
+- User rights (access, correction)
+- Limited data retention
+
+**Model:** Flexible (consent for sensitive, various bases for other)
+
+**Enforced By:** Privacy Commissioner
+
+**Configuration:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['NZ'],
+});
+```
+
+---
+
+## Industry Standards & Frameworks
+
+### IAB Transparency and Consent Framework (TCF) v2.2
+
+**Purpose:** Industry standard for managing consent across advertising ecosystem
+
+**Applies to:** Publishers, advertisers, ad tech providers
+
+**Key features:**
+- Purpose-based consent (10 purposes, 11 features)
+- Vendor list (600+ registered vendors)
+- Consent string format
+- Cross-domain compliance
+
+**Implementation:**
+```javascript
+// TCF v2.2 integration
+const consent = new CookieConsent({
+  tcf: {
+    version: '2.2',
+    purposes: [
+      'Storage and access of information',
+      'Personalised ads and content',
+      // ... 8 more
+    ],
+  },
+  onTCFConsent: (tcfString) => {
+    // Send TCF consent string to ad tech
+  },
+});
+```
+
+### Google Consent Mode v2
+
+**Purpose:** Simplify consent management for Google services
+
+**Covers:** Google Analytics, Google Ads, Floodlight, Conversion Linker
+
+**Implementation:**
+```javascript
+// Initialize Google Consent Mode
+gtag('consent', 'default', {
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied',
+  'functionality_storage': 'granted',
+  'personalization_storage': 'denied',
+  'security_storage': 'granted',
+});
+
+// Update when user gives consent
+const consent = new CookieConsent({
+  onConsent: (state) => {
+    gtag('consent', 'update', {
+      'ad_user_data': state.marketing ? 'granted' : 'denied',
+      'ad_personalization': state.marketing ? 'granted' : 'denied',
+      'analytics_storage': state.analytics ? 'granted' : 'denied',
+    });
+  },
+});
+```
+
+---
+
+## Regulation Comparison Table
+
+| Region | Regulation | Year | Model | Key Feature |
+|--------|-----------|------|-------|------------|
+| 🇬🇧 UK | GDPR + PECR | 2021 | Opt-in | Stricter than EU |
+| 🇨🇦 CA | PIPEDA + Law 25 | 2023 | Opt-in | Enhanced penalties |
+| 🇲🇽 MX | LFPDPPP | 2010 | Opt-in | Moderate enforcement |
+| 🇨🇱 CL | PDPL | 2019 | Opt-in | Limited enforcement |
+| 🇦🇷 AR | PDPL | 2000 | Opt-in | Low enforcement |
+| 🇦🇺 AU | Privacy Act | 1988 | Flexible | Principles-based |
+| 🇯🇵 JP | APPI | 2005 | Moderate | Flexible bases |
+| 🇰🇷 KR | PIPA | 2011 | Opt-in | Strict enforcement |
+| 🇹🇭 TH | PDPA | 2019 | Opt-in | Recent, enforcing |
+| 🇸🇬 SG | PDPA | 2012 | Flexible | Business-friendly |
+| 🇮🇳 IN | DPDP Act | 2023 | Moderate | New law |
+| 🇮🇩 ID | Law 27/2022 | 2022 | Opt-in | Developing |
+| 🇿🇦 ZA | POPIA | 2020 | Flexible | Active enforcement |
+| 🇦🇪 AE | PDPL | 2021 | Consent | Growing enforcement |
+| 🇮🇱 IL | Privacy Law | 1981 | Opt-in | Moderate |
+| 🇳🇿 NZ | Privacy Act | 2020 | Flexible | Principles-based |
+
+---
+
+## Multi-Region Configuration Example
+
+For a global website serving multiple regions:
+
+```javascript
+const globalConsent = new CookieConsent({
+  // All applicable regions
+  regions: ['EU', 'UK', 'CA', 'CA_PIPEDA', 'US', 'BR', 'CN', 'JP', 'KR', 'AU', 'NZ'],
+
+  // Categories that work globally
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      description: 'Essential for functionality',
+      required: true,
+    },
+    analytics: {
+      label: 'Analytics',
+      description: 'Understand how you use our site',
+    },
+    marketing: {
+      label: 'Marketing',
+      description: 'Personalized content and ads',
+    },
+  },
+
+  // Default: most conservative (opt-in for all)
+  defaultConsent: {
+    necessary: true,
+    analytics: false,
+    marketing: false,
+  },
+
+  // Regional customizations
+  regionalOverrides: {
+    'US': {
+      // California CCPA/CPRA can be more lenient
+      defaultConsent: {
+        necessary: true,
+        analytics: true,
+        marketing: true,
+      },
+    },
+  },
+});
+```
+
+---
+
+## Enforcement Trends (2024-2025)
+
+**Increasing enforcement globally:**
+- Europe: Very active (GDPR, UK GDPR, national DPAs)
+- North America: Growing (Canada, Mexico)
+- Asia-Pacific: Accelerating (Thailand, South Korea, India)
+- Africa: Starting (South Africa, Nigeria)
+
+**Common enforcement areas:**
+- Unclear consent mechanisms
+- Non-functional opt-out
+- Dark patterns (manipulative design)
+- Inadequate data security
+- Privacy policy violations
+
+---
+
+## Best Practices for Multi-Region Compliance
+
+1. **Identify all applicable regions:** Check where your users are from
+2. **Use the most conservative model:** If mixing opt-in and opt-out, use opt-in
+3. **Document legal basis:** Understand why each region applies
+4. **Implement all rights:** Make all required user rights available
+5. **Test across regions:** Verify behavior for different users
+6. **Monitor updates:** Privacy law is constantly evolving
+7. **Consult legal counsel:** Many of these regulations require expertise
+
+---
+
+## Resources
+
+- [International Association of Privacy Professionals (IAPP)](https://iapp.org/)
+- [Global Privacy Assembly](https://globalprivacyassembly.org/)
+- [Privacy Shield (now Schrems II)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016L0679)
+- [Various DPA/Regulator Websites](https://globalprivacyassembly.org/members/)
+
+## Next Steps
+
+- Check [Overview](/regulations/overview) for guidance
+- Review [Configuration](/guides/configuration) for setup
+- Consult legal counsel for your specific situation
+- See [Legal Disclaimer](/legal/disclaimer) for important notes

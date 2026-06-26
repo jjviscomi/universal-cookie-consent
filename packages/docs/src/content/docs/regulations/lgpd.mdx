@@ -1,0 +1,448 @@
+---
+title: LGPD (Brazil)
+description: LGPD cookie consent requirements for Brazil
+---
+
+The Lei Geral de Proteção de Dados (LGPD) is Brazil's comprehensive data protection law, establishing privacy rights for Brazilian residents. This guide explains LGPD requirements and how to comply.
+
+## Overview
+
+**Full Name:** Lei Geral de Proteção de Dados (General Data Protection Law)
+
+**Jurisdiction:** Brazil (applies to any organization processing personal data of Brazilian residents)
+
+**Effective Date:** August 3, 2020 (enforcement began in 2021 with transition period)
+
+**Enforcing Body:** National Data Protection Authority (ANPD - Autoridade Nacional de Proteção de Dados)
+
+**Penalties:** R$50,000 to R$50 million per violation, plus daily fines
+
+## Key Requirements
+
+### Legal Basis Required
+
+LGPD requires a lawful basis for processing personal data (including collecting cookies).
+
+**Lawful bases:**
+1. **Consent** - User explicitly consents
+2. **Legal compliance** - Required by law
+3. **Legitimate interest** - Balanced interest test
+4. **Contract execution** - Necessary for contract
+5. **Public authority** - Government function
+6. **Data protection** - To protect rights/safety
+7. **Credit protection** - Financial/credit decisions
+8. **Research** - Academic or statistical research
+
+**For cookies:** Consent is the most common basis, but legitimate interest can apply for analytics in some cases.
+
+### Consent Requirements
+
+When relying on consent, LGPD requires:
+
+**1. Free Consent**
+- No coercion or pressure
+- Not conditioning service on consent
+- Easy to withdraw
+
+**2. Explicit Consent**
+- Clear affirmative action
+- Not implied by silence
+- Specific to each purpose
+
+**3. Informed Consent**
+- Clear disclosure of purposes
+- Plain language explanation
+- Identification of the controller
+
+**4. Unambiguous Consent**
+- Clear opt-in mechanism
+- No pre-checked boxes
+- No dark patterns
+
+### Simplified vs Standard Consent
+
+LGPD differentiates based on risk:
+
+**Standard Consent:** Most cookie uses require explicit, documented consent
+
+**Implied Consent:** Limited cases where consent can be inferred (rare for cookies)
+
+### Sensitive Data
+
+Special rules apply for "sensitive data":
+- Racial or ethnic origin
+- Political opinions
+- Religious beliefs
+- Genetic data
+- Biometric data (for identification)
+- Health data
+
+**For cookies:** If sensitive data is collected, extra protection is required.
+
+### Data Subject Rights
+
+Users have extensive rights:
+
+**1. Right of Access**
+- Know what data is collected
+- Get a copy of their data
+
+**2. Right of Correction**
+- Correct inaccurate data
+- Complete incomplete data
+
+**3. Right of Deletion**
+- Delete their personal data
+- Limited exceptions for legal compliance
+
+**4. Right to Object**
+- Oppose processing based on legitimate interest
+- Opt-out of marketing
+
+**5. Right to Data Portability**
+- Receive data in structured format
+- Transfer to another controller
+
+**6. Right to Withdraw Consent**
+- Withdraw consent at any time
+- No penalties for withdrawal
+
+### Data Protection Impact Assessment (DPIA)
+
+For high-risk processing, conduct a DPIA.
+
+**Triggers:**
+- Large-scale processing
+- Systematic monitoring
+- Automated decision-making
+- Biometric/genetic data
+- Special categories data
+
+### Privacy Policy Requirements
+
+Your privacy policy must disclose:
+- Identity of controller
+- Lawful basis for processing
+- Purposes of processing
+- Types of data collected
+- Data recipients
+- Retention period
+- Rights of data subjects
+- How to exercise rights
+
+## LGPD vs GDPR
+
+| Aspect | LGPD | GDPR |
+|--------|------|------|
+| **Legal Bases** | 7 options | Primarily consent |
+| **Scope** | Personal data | Personal data |
+| **Consent Default** | Yes for most uses | Yes, mandatory |
+| **Legitimate Interest** | Yes, allowed | Yes, but restricted |
+| **Sensitive Data** | Special protection | Highly restricted |
+| **DPIA Required** | For high-risk | For likely risk |
+| **Data Protection Officer** | For public/large | Often required |
+| **Penalties** | Up to R$50M | Up to €20M or 4% |
+| **Private Right of Action** | No (government only) | Yes |
+| **Enforcement** | ANPD | ANPD, DPAs, courts |
+
+## LGPD vs CCPA/CPRA
+
+| Aspect | LGPD | CCPA/CPRA |
+|--------|------|----------|
+| **Model** | Opt-in | Opt-out |
+| **Legal Bases** | 7 options | Not required |
+| **Consent** | Required for many uses | Not required for cookies |
+| **Sensitive Data** | Restricted | Not separately restricted |
+| **Data Protection Officer** | For some | No |
+| **Private Right of Action** | No | Yes (CPRA) |
+
+## Lawful Basis Analysis
+
+### For Necessary/Strictly Essential Cookies
+
+**Lawful basis:** Legitimate interest (service provision)
+
+**Justification:**
+- Service cannot function without these cookies
+- User benefit is clear
+- No expectation of privacy for functional cookies
+- Minimal privacy intrusion
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  categories: {
+    necessary: {
+      label: 'Necessary Cookies',
+      description:
+        'These cookies are essential for site functionality and do not require your consent.',
+      required: true,
+      lawfulBasis: 'legitmate_interest', // LGPD
+    },
+  },
+});
+```
+
+### For Analytics Cookies
+
+**Lawful basis:** Could be either consent or legitimate interest
+
+**Option 1 - Consent:**
+- Explicit user consent
+- Higher privacy protection
+- Must be granular
+
+**Option 2 - Legitimate Interest:**
+- Business need to understand traffic
+- Balanced against privacy
+- Requires interest assessment
+- User notice still required
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  categories: {
+    analytics: {
+      label: 'Analytics',
+      description:
+        'We use these cookies to understand how you use our site. This is in our legitimate business interest.',
+      lawfulBasis: 'consent', // or 'legitimate_interest'
+    },
+  },
+});
+```
+
+### For Marketing Cookies
+
+**Lawful basis:** Consent (required)
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  categories: {
+    marketing: {
+      label: 'Marketing',
+      description:
+        'These cookies enable personalized advertising. We require your consent for these.',
+      lawfulBasis: 'consent', // Required
+    },
+  },
+});
+```
+
+## Configuration for LGPD
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Specify Brazil region
+  regions: ['BR'],
+
+  // LGPD categories with lawful basis
+  categories: {
+    necessary: {
+      label: 'Cookies Necessários',
+      description:
+        'Essenciais para o funcionamento do site. Não requerem seu consentimento.',
+      required: true,
+      lawfulBasis: 'legitimate_interest',
+    },
+    analytics: {
+      label: 'Analytics',
+      description:
+        'Nos ajudam a entender como você usa nosso site. Usamos para melhorar nossa prestação de serviços.',
+      lawfulBasis: 'legitimate_interest', // or 'consent'
+    },
+    marketing: {
+      label: 'Marketing',
+      description:
+        'Permitem que nos mostremos anúncios relevantes. Requerem seu consentimento explícito.',
+      lawfulBasis: 'consent', // Required
+    },
+  },
+
+  // LGPD default: explicit opt-in for consent-based
+  defaultConsent: {
+    necessary: true,
+    analytics: false, // Even if legitimate interest, ask
+    marketing: false,
+  },
+
+  // Portuguese language
+  language: 'pt',
+
+  // Banner configuration
+  banner: {
+    title: 'Sua Privacidade',
+    description:
+      'Utilizamos cookies para fornecer nossos serviços e melhorar sua experiência. Você pode aceitar todos ou gerenciar suas preferências.',
+    privacyUrl: '/politica-privacidade',
+    acceptButton: 'Aceitar Tudo',
+    rejectButton: 'Rejeitar Tudo',
+    manageButton: 'Gerenciar Preferências',
+  },
+
+  // Storage
+  storage: {
+    type: 'localStorage',
+    key: 'lgpd_consentimento',
+    expirationDays: 365,
+  },
+
+  // Log consent decisions
+  onConsent: (state) => {
+    // Document basis and consent
+    logConsent({
+      timestamp: new Date().toISOString(),
+      categories: state,
+      lawfulBases: {
+        necessary: 'legitimate_interest',
+        analytics: 'legitimate_interest',
+        marketing: 'consent',
+      },
+    });
+  },
+
+  // Handle withdrawal
+  onWithdraw: () => {
+    console.log('Consentimento retirado');
+  },
+});
+
+consent.mount('#app');
+consent.show();
+```
+
+## Data Protection Officer (DPO) Requirements
+
+LGPD may require a DPO for:
+- Public authorities
+- Large-scale systematic monitoring
+- Processing sensitive data at scale
+
+**DPO responsibilities:**
+- Monitor LGPD compliance
+- Be point of contact for ANPD and subjects
+- Conduct impact assessments
+- Document processing activities
+
+## ANPD Guidelines
+
+The Brazilian Data Protection Authority (ANPD) has released guidance:
+
+**Key points:**
+- Consent must be clear and affirmative
+- Privacy policies must be accessible
+- Data subject rights must be honored
+- Security measures required
+- Documentation required for accountability
+
+## Recent LGPD Enforcement (2023-2025)
+
+Enforcement is increasing:
+
+- **2021-2022:** Low enforcement, mainly guidance
+- **2023+:** ANPD issuing fines and orders
+- **Key areas:** Consent mechanisms, data breach response
+
+**Notable cases:**
+- Fines for unclear privacy policies
+- Orders to delete illegally collected data
+- Requirements to implement DPO function
+
+## Best Practices for LGPD Compliance
+
+### 1. Document Legal Basis
+
+For each cookie category, document:
+- Which lawful basis applies
+- Why that basis is appropriate
+- Interest assessment (if legitimate interest)
+
+### 2. Implement Consent Management
+
+- Clear opt-in for consent-based processing
+- Clear opt-out option
+- Withdrawal mechanism
+- Documentation of consent
+
+### 3. Provide Transparency
+
+- Accessible privacy policy (Portuguese)
+- Clear cookie explanations
+- Plain language descriptions
+- Third-party disclosures
+
+### 4. Respect User Rights
+
+- Implement data subject rights mechanisms
+- Response processes for requests
+- Timely fulfillment (30-60 days)
+- Documentation
+
+### 5. Security Measures
+
+- Data encryption
+- Access controls
+- Regular security assessments
+- Incident response plan
+
+## Consent Withdrawal
+
+Implement easy consent withdrawal:
+
+```javascript
+// In banner/settings
+const withdrawConsent = () => {
+  consent.withdraw();
+
+  // Clear cookies
+  clearMarketingCookies();
+
+  // Log withdrawal
+  console.log('Consentimento retirado em:', new Date());
+};
+```
+
+## DPIA Template for Cookies
+
+Conduct DPIA for high-risk cookie uses:
+
+```
+1. Processing Description
+   - What cookies collect?
+   - What data is processed?
+
+2. Necessity and Proportionality
+   - Is processing necessary?
+   - Are less intrusive alternatives?
+
+3. Risk Assessment
+   - Risk to data subjects
+   - Risk of unauthorized access
+   - Risk of discrimination
+
+4. Mitigation Measures
+   - Consent mechanisms
+   - Encryption
+   - Access controls
+   - Data minimization
+
+5. Conclusion
+   - Risk assessment result
+   - Approval or modifications
+```
+
+## Resources
+
+- [ANPD Official Website](https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd)
+- [LGPD Full Text (Portuguese)](http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709.htm)
+- [ANPD Guidelines (Portuguese)](https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd/resoluções)
+- [LGPD Compliance Guide](https://www.google.com/url?q=https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd/informacoes-para-conformidade)
+
+## Next Steps
+
+- Review [GDPR](/regulations/gdpr) for comparison
+- Check [Overview](/regulations/overview) for global context
+- See [Configuration](/guides/configuration) for implementation

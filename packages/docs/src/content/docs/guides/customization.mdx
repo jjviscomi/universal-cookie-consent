@@ -1,0 +1,378 @@
+---
+title: Customization
+description: Customize the appearance and behavior of your consent banner
+---
+
+Universal Cookie Consent is highly customizable to match your brand and user experience preferences.
+
+## Custom CSS and Theming
+
+### Built-in Theme Variables
+
+The library uses CSS custom properties for theming. Override them in your stylesheet:
+
+```css
+:root {
+  /* Colors */
+  --ucc-primary: #0066cc;
+  --ucc-primary-hover: #0052a3;
+  --ucc-background: #ffffff;
+  --ucc-surface: #f9fafb;
+  --ucc-text: #111827;
+  --ucc-text-secondary: #6b7280;
+  --ucc-border: #e5e7eb;
+  --ucc-border-dark: #d1d5db;
+
+  /* Spacing */
+  --ucc-spacing-xs: 0.25rem;
+  --ucc-spacing-sm: 0.5rem;
+  --ucc-spacing-md: 1rem;
+  --ucc-spacing-lg: 1.5rem;
+  --ucc-spacing-xl: 2rem;
+
+  /* Sizing */
+  --ucc-border-radius: 0.375rem;
+  --ucc-banner-width: 28rem;
+  --ucc-banner-max-width: 90vw;
+
+  /* Typography */
+  --ucc-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --ucc-font-size-base: 0.875rem;
+  --ucc-font-size-sm: 0.75rem;
+  --ucc-font-weight-normal: 400;
+  --ucc-font-weight-medium: 500;
+  --ucc-font-weight-bold: 700;
+
+  /* Transitions */
+  --ucc-transition-duration: 200ms;
+}
+```
+
+### Dark Mode Support
+
+Automatically switch to dark theme:
+
+```javascript
+const consent = new CookieConsent({
+  theme: 'dark',
+  // ... other config
+});
+```
+
+Or use custom dark theme colors:
+
+```javascript
+const consent = new CookieConsent({
+  theme: {
+    primary: '#3b82f6',
+    background: '#1f2937',
+    text: '#f3f4f6',
+    border: '#374151',
+  },
+});
+```
+
+### Respecting System Preference
+
+Let the user's OS theme preference decide:
+
+```javascript
+const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const consent = new CookieConsent({
+  theme: isDark ? 'dark' : 'light',
+});
+```
+
+## Custom Categories
+
+Create domain-specific categories for your business:
+
+```javascript
+const consent = new CookieConsent({
+  categories: {
+    necessary: {
+      label: 'Essential',
+      description: 'Required to make the site work',
+      required: true,
+    },
+    performance: {
+      label: 'Performance',
+      description: 'Measure how visitors use our site',
+      cookies: ['_ga', '_gid'],
+    },
+    personalization: {
+      label: 'Personalization',
+      description: 'Remember your preferences',
+      cookies: ['user_prefs', 'language'],
+    },
+    advertising: {
+      label: 'Advertising',
+      description: 'Show you relevant ads',
+      cookies: ['fb_pixel', 'google_ads'],
+    },
+    social: {
+      label: 'Social Media',
+      description: 'Enable social media features',
+      cookies: ['twitter_id', 'linkedin_id'],
+    },
+  },
+});
+```
+
+## Custom Translations
+
+Provide translations in multiple languages:
+
+```javascript
+const consent = new CookieConsent({
+  language: 'fr',
+  translations: {
+    en: {
+      banner_title: 'Cookie Preferences',
+      banner_description:
+        'We use cookies to enhance your experience and analyze our traffic.',
+      necessary_label: 'Necessary',
+      necessary_description: 'Required for the site to function',
+      analytics_label: 'Analytics',
+      analytics_description: 'Help us improve by understanding usage',
+      marketing_label: 'Marketing',
+      marketing_description: 'Personalized content and ads',
+      accept_button: 'Accept All',
+      reject_button: 'Reject All',
+      manage_button: 'Manage Preferences',
+      save_button: 'Save Preferences',
+    },
+    fr: {
+      banner_title: 'Préférences de Cookies',
+      banner_description:
+        'Nous utilisons des cookies pour améliorer votre expérience.',
+      necessary_label: 'Nécessaire',
+      necessary_description: 'Requis pour le fonctionnement du site',
+      analytics_label: 'Analytique',
+      analytics_description: "Nous aider à nous améliorer",
+      marketing_label: 'Marketing',
+      marketing_description: 'Contenu et annonces personnalisés',
+      accept_button: 'Accepter tout',
+      reject_button: 'Rejeter tout',
+      manage_button: 'Gérer les préférences',
+      save_button: 'Enregistrer les préférences',
+    },
+    es: {
+      banner_title: 'Preferencias de Cookies',
+      banner_description:
+        'Usamos cookies para mejorar su experiencia.',
+      // ... etc
+    },
+  },
+});
+```
+
+## Banner Position Options
+
+Position the banner exactly where you want it:
+
+```javascript
+// Predefined positions
+position: 'bottom-right'
+
+// Available: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
+```
+
+## RTL (Right-to-Left) Support
+
+Automatically detect and apply RTL layout:
+
+```javascript
+const consent = new CookieConsent({
+  language: 'ar', // Arabic
+  direction: 'rtl', // or 'auto' to detect
+});
+```
+
+Or manually specify:
+
+```javascript
+const consent = new CookieConsent({
+  direction: 'rtl',
+});
+```
+
+## Accessibility Options
+
+Ensure your banner meets accessibility standards:
+
+```javascript
+const consent = new CookieConsent({
+  accessibility: {
+    ariaLabel: 'Cookie consent dialog',
+    focusTrap: true,           // Keep focus within banner
+    closeWithEscape: true,     // Close with ESC key
+    highContrast: false,       // Increase contrast for readability
+  },
+});
+```
+
+## Custom Component Styling
+
+Override specific component styles:
+
+```css
+/* Banner container */
+.ucc-banner {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 0.5rem;
+}
+
+/* Banner text */
+.ucc-banner__title {
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.ucc-banner__description {
+  line-height: 1.6;
+  color: var(--ucc-text-secondary);
+}
+
+/* Buttons */
+.ucc-banner__button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  transition: all var(--ucc-transition-duration) ease;
+}
+
+.ucc-banner__button--primary {
+  background-color: var(--ucc-primary);
+  color: white;
+}
+
+.ucc-banner__button--primary:hover {
+  background-color: var(--ucc-primary-hover);
+}
+
+.ucc-banner__button--secondary {
+  background-color: var(--ucc-surface);
+  color: var(--ucc-text);
+  border: 1px solid var(--ucc-border);
+}
+
+/* Preferences modal */
+.ucc-preferences {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.ucc-category {
+  padding: var(--ucc-spacing-md);
+  border-bottom: 1px solid var(--ucc-border);
+}
+
+.ucc-category:last-child {
+  border-bottom: none;
+}
+
+.ucc-toggle {
+  appearance: none;
+  width: 2.5rem;
+  height: 1.5rem;
+  background-color: var(--ucc-border);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color var(--ucc-transition-duration);
+}
+
+.ucc-toggle:checked {
+  background-color: var(--ucc-primary);
+}
+```
+
+## Advanced Customization Examples
+
+### Minimalist Design
+
+```javascript
+const minimalConsent = new CookieConsent({
+  position: 'bottom-center',
+  banner: {
+    title: 'Cookies',
+    description: 'We use cookies to improve your experience.',
+    acceptButton: 'OK',
+    rejectButton: 'No thanks',
+  },
+  theme: {
+    primary: '#000',
+    background: '#fff',
+    text: '#333',
+    border: '#ddd',
+  },
+});
+```
+
+### Enterprise Design
+
+```javascript
+const enterpriseConsent = new CookieConsent({
+  position: 'top-center',
+  theme: {
+    primary: '#003366',
+    background: '#f5f5f5',
+    text: '#333',
+    border: '#cccccc',
+  },
+  banner: {
+    title: 'Privacy & Cookie Policy',
+    description:
+      'Our website uses cookies to enhance your browsing experience and provide analytics.',
+    learnMoreUrl: '/legal/cookies',
+    privacyUrl: '/legal/privacy',
+    acceptButton: 'I Agree to All',
+    rejectButton: 'Manage Preferences',
+  },
+});
+```
+
+### High-Accessibility Design
+
+```css
+/* High contrast mode */
+:root {
+  --ucc-primary: #0000cc;
+  --ucc-background: #ffffff;
+  --ucc-text: #000000;
+  --ucc-border: #000000;
+  --ucc-font-size-base: 1rem; /* Larger text */
+  --ucc-font-weight-bold: 700; /* Bold by default */
+}
+
+.ucc-banner {
+  border: 2px solid var(--ucc-border); /* Thicker border */
+}
+
+.ucc-banner__button {
+  border: 2px solid var(--ucc-border);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ucc-toggle {
+  border: 2px solid var(--ucc-border);
+}
+```
+
+## Best Practices
+
+1. **Maintain consistency**: Use your brand colors and fonts
+2. **Prioritize readability**: Ensure sufficient contrast and font sizes
+3. **Respect preferences**: Detect and apply system dark mode
+4. **Mobile-first**: Test on small screens
+5. **Accessibility**: Ensure keyboard navigation and screen reader support
+6. **Performance**: Minimize CSS overhead
+7. **User testing**: Validate with real users
+
+## Next Steps
+
+- Learn about [Configuration](/guides/configuration) options
+- Explore [API Reference](/api/cookie-consent) for programmatic customization
+- Check out [Integrations](/api/integrations) for framework-specific examples

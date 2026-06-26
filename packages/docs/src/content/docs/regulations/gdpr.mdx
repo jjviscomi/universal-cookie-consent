@@ -1,0 +1,390 @@
+---
+title: GDPR (EU)
+description: GDPR cookie compliance requirements and implementation
+---
+
+The General Data Protection Regulation (GDPR) is the foundation of EU data privacy law and establishes strict requirements for cookie consent. This page explains the requirements and how Universal Cookie Consent ensures compliance.
+
+## Overview
+
+**Full Name:** General Data Protection Regulation
+
+**Jurisdiction:**
+- All EU member states
+- European Economic Area (Iceland, Liechtenstein, Norway)
+- Any organization processing personal data of EU residents, regardless of business location
+
+**Enforced Since:** May 25, 2018
+
+**Penalties:** Up to €20 million or 4% of global annual turnover (whichever is higher)
+
+## Key Requirements
+
+### Explicit Prior Consent Required
+
+GDPR requires explicit, informed consent **before** non-essential cookies are set.
+
+**What this means:**
+- Cookies must NOT be set automatically
+- Users must actively agree before cookies load
+- Silence or continued browsing does NOT constitute consent
+- Pre-checked boxes are invalid
+- Consent must be freely given (no pressure)
+
+**Implementation:** Universal Cookie Consent blocks all non-essential cookies until the user provides consent.
+
+### Consent Characteristics (GDPR Article 4.11)
+
+Valid GDPR consent must be:
+
+**1. Freely Given**
+- No coercion or pressure
+- Not a prerequisite for service (except necessary cookies)
+- Easy to withdraw
+- Easy to reject
+
+**2. Specific**
+- Separate consent for each category
+- Not bundled or pre-selected
+- Clear identification of cookies and purposes
+- Explicit about each use
+
+**3. Informed**
+- Privacy policy clearly accessible
+- Purposes explained in clear language
+- Data uses disclosed
+- Recipients identified
+- Retention periods stated
+
+**4. Unambiguous**
+- Clear affirmative action required
+- No default consent
+- Not implied by silence
+- Not implied by continued browsing
+
+### Granular Category Consent
+
+GDPR requires granular consent—users must be able to consent separately to each cookie category.
+
+**Required categories:**
+- Strictly Necessary (exempt from consent requirement but must be disclosed)
+- Analytics/Performance
+- Functional/Preferences
+- Marketing/Advertising
+- Social Media
+- Any others specific to your site
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['EU'],
+  categories: {
+    necessary: {
+      label: 'Strictly Necessary',
+      description: 'Required for core website functionality',
+      required: true,
+    },
+    functional: {
+      label: 'Functional',
+      description: 'Remember your preferences',
+    },
+    analytics: {
+      label: 'Analytics',
+      description: 'Understand how you use our site',
+    },
+    marketing: {
+      label: 'Marketing',
+      description: 'Personalized content and advertising',
+    },
+  },
+});
+```
+
+### Easy Withdrawal
+
+Consent must be as easy to withdraw as to give.
+
+**Requirements:**
+- Withdrawal mechanism visible on every page
+- One-click withdrawal (no complex process)
+- No delays or confirmations
+- Immediate effect (no cookies set after withdrawal)
+- Doesn't require account login
+
+**Implementation:**
+```javascript
+consent.withdraw(); // Simple method to withdraw all consent
+
+consent.on('withdraw', () => {
+  console.log('User withdrew consent');
+  // Clear any consent-based cookies
+});
+```
+
+### Consent Documentation
+
+You must document all consent decisions.
+
+**What to log:**
+- Timestamp of consent
+- Which categories were consented to
+- Which categories were rejected
+- Version of privacy policy shown
+- User IP address (with appropriate safeguards)
+- User agent / browser info
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  storage: {
+    type: 'localStorage',
+    key: 'gdpr_consent',
+  },
+  onConsent: (state) => {
+    // Log to your server
+    fetch('/api/consent-log', {
+      method: 'POST',
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        categories: state,
+        policyVersion: '1.0.0',
+      }),
+    });
+  },
+});
+```
+
+### Legitimate Interest Assessment (LIA)
+
+For some cookie uses, you may rely on "legitimate interest" rather than consent.
+
+**What this means:**
+- You've assessed whether your interest outweighs privacy rights
+- You can use cookies for certain purposes without explicit consent
+- But you still must disclose this in your privacy policy
+- LIA doesn't exempt you from the ePrivacy Directive (which requires consent for cookies)
+
+**In practice:** Stick with explicit consent for cookies to avoid legal issues.
+
+## The ePrivacy Directive (2002/58/EC)
+
+The ePrivacy Directive is separate from GDPR but works in tandem and is often stricter.
+
+**Key requirement:** Explicit consent before storing **any** information on user devices (cookies, local storage, etc.)
+
+**Exception:** Only strictly necessary cookies for requested service
+
+**Implementation:** Universal Cookie Consent treats ePrivacy Directive requirements the same as GDPR in EU regions.
+
+## Cookie Categories Under GDPR
+
+### Strictly Necessary Cookies
+- Session management
+- Security and fraud prevention
+- Load balancing
+- Site functionality
+- **Consent required:** NO (but must be disclosed)
+
+### Functional/Preference Cookies
+- Language selection
+- Theme/appearance settings
+- Accessibility preferences
+- Volume settings
+- **Consent required:** YES
+
+### Analytics/Performance Cookies
+- Google Analytics (_ga, _gid, _gat)
+- Session recording tools
+- Error tracking
+- Performance monitoring
+- **Consent required:** YES
+
+### Marketing/Advertising Cookies
+- Retargeting pixels (Facebook, Google)
+- Advertising networks
+- Conversion tracking
+- Demand-side platforms
+- **Consent required:** YES (strict requirement)
+
+### Social Media Cookies
+- Facebook pixel
+- LinkedIn tracking
+- Twitter pixel
+- Instagram tracking
+- **Consent required:** YES
+
+## Recent GDPR Enforcement Trends (2024-2025)
+
+European regulators have significantly increased enforcement:
+
+**What regulators are targeting:**
+- Manipulative consent mechanisms (dark patterns)
+- Unequal accept/reject buttons
+- Pre-checked boxes
+- Non-functional reject buttons
+- Difficult withdrawal mechanisms
+
+**Recent enforcement actions:**
+- Germany: €265 million fine for hidden consent mechanism
+- France: €90 million fine for non-functional reject button
+- Denmark: €22 million fine for pre-checked boxes
+- Italy, Netherlands, Spain: Numerous smaller fines and cease-and-desist orders
+
+**Key lesson:** Regulators are actively auditing and fining sites with manipulative consent designs. Ensure your implementation is genuinely user-friendly.
+
+## Configuration Example for GDPR
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Specify EU region
+  regions: ['EU'],
+
+  // Define GDPR-compliant categories
+  categories: {
+    necessary: {
+      label: 'Strictly Necessary Cookies',
+      description:
+        'These cookies are essential for the website to function correctly and cannot be disabled.',
+      required: true,
+      cookies: ['SESSIONID', 'CSRF_TOKEN'],
+    },
+    functional: {
+      label: 'Functional Cookies',
+      description:
+        'These cookies remember your choices to provide a personalized experience.',
+      cookies: ['language', 'theme', 'accessibility'],
+    },
+    analytics: {
+      label: 'Analytics Cookies',
+      description:
+        'These cookies help us understand how you use our website so we can improve it.',
+      cookies: ['_ga', '_gid', '_gat'],
+    },
+    marketing: {
+      label: 'Marketing Cookies',
+      description:
+        'These cookies are used to deliver personalized advertisements and measure their effectiveness.',
+      cookies: ['fb_pixel', 'google_ads', 'doubleclick'],
+    },
+  },
+
+  // GDPR defaults: all optional by default
+  defaultConsent: {
+    necessary: true,
+    functional: false,
+    analytics: false,
+    marketing: false,
+  },
+
+  // Banner configuration
+  banner: {
+    title: 'Your Privacy Matters',
+    description:
+      'We use cookies to enhance your browsing experience, analyze site traffic, and provide personalized content. You can accept or reject each category independently.',
+    privacyUrl: '/privacy-policy',
+    learnMoreUrl: '/cookie-policy',
+    acceptButton: 'Accept All',
+    rejectButton: 'Reject All',
+    manageButton: 'Manage Preferences',
+  },
+
+  // Storage with compliance
+  storage: {
+    type: 'localStorage',
+    key: 'gdpr_consent_choices',
+    expirationDays: 365,
+  },
+
+  // Log all consent decisions
+  onConsent: (state) => {
+    console.log('Consent saved:', state);
+    // Send to your server for compliance audit
+    logConsentDecision(state);
+  },
+
+  // Enable easy withdrawal
+  onWithdraw: () => {
+    console.log('User withdrew consent');
+    // Clear consent-dependent cookies
+    clearMarketingCookies();
+  },
+});
+
+consent.mount('#app');
+consent.show();
+```
+
+## Testing for GDPR Compliance
+
+To verify GDPR compliance:
+
+1. **Check consent blocking:**
+   - Inspect Network tab in DevTools
+   - Verify non-essential cookies don't load until consent
+   - Check that cookies load after consent
+
+2. **Check consent withdrawal:**
+   - Find withdrawal mechanism (usually footer)
+   - Withdraw consent
+   - Verify cookies are cleared
+
+3. **Check consent documentation:**
+   - Open browser DevTools
+   - Check localStorage for consent log
+   - Verify timestamps and categories
+
+4. **Check accessibility:**
+   - Test keyboard navigation
+   - Test with screen readers
+   - Verify equal reject/accept prominence
+
+## Common Issues and Solutions
+
+**Issue:** Tracking pixels load before consent
+
+**Solution:** Block all tracking script tags until consent:
+```javascript
+// Block scripts with data-consent-required attribute
+window.addEventListener('beforeload', (e) => {
+  if (e.target.dataset.consentRequired && !consent.hasConsent('analytics')) {
+    e.preventDefault();
+  }
+}, true);
+```
+
+**Issue:** Local storage cookies set before consent
+
+**Solution:** Wrap localStorage usage:
+```javascript
+if (consent.hasConsent('functional')) {
+  localStorage.setItem('key', 'value');
+}
+```
+
+**Issue:** Reject button is hidden or unclear
+
+**Solution:** Make reject equally prominent as accept:
+```javascript
+// In CSS
+.ucc-button--primary,
+.ucc-button--secondary {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  /* Equal styling */
+}
+```
+
+## Resources
+
+- [Official GDPR Text](https://gdpr-info.eu/)
+- [EDPB Cookie Guidelines](https://edpb.ec.europa.eu/our-work-tools/documents/public-documents_en)
+- [GDPR Cookie Consent Best Practices](https://ico.org.uk/for-organisations/guide-to-data-protection/guide-to-the-general-data-protection-regulation-gdpr/lawful-basis-for-processing/consent/)
+- [Dark Patterns Guidelines](https://www.edpb.ec.europa.eu/our-work-tools/documents/public-documents/dark-patterns-and-consent_en)
+
+## Next Steps
+
+- See [CCPA/CPRA](/regulations/ccpa-cpra) for comparison
+- Review [Configuration](/guides/configuration) for all options
+- Check [Legal Disclaimer](/legal/disclaimer)

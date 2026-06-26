@@ -1,0 +1,604 @@
+---
+title: Integrations
+description: Guide to integrating with third-party services and consent frameworks
+---
+
+Universal Cookie Consent integrates seamlessly with major analytics platforms, advertising networks, and industry consent frameworks.
+
+## Google Consent Mode v2
+
+### Overview
+
+Google Consent Mode allows you to adjust Google services behavior based on user consent. Version 2 added additional parameters for better consent management.
+
+### Implementation
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+// Initialize Google Consent Mode defaults
+window.dataLayer = window.dataLayer || [];
+
+function gtag() {
+  window.dataLayer.push(arguments);
+}
+
+// Set initial consent state (all denied by default)
+gtag('consent', 'default', {
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied',
+  'functionality_storage': 'granted',
+  'personalization_storage': 'denied',
+  'security_storage': 'granted',
+});
+
+// Create consent instance
+const consent = new CookieConsent({
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      required: true,
+    },
+    analytics: {
+      label: 'Analytics',
+    },
+    marketing: {
+      label: 'Marketing',
+    },
+  },
+
+  // Update Google Consent Mode when user chooses
+  onConsent: (state) => {
+    gtag('consent', 'update', {
+      'ad_user_data': state.marketing ? 'granted' : 'denied',
+      'ad_personalization': state.marketing ? 'granted' : 'denied',
+      'analytics_storage': state.analytics ? 'granted' : 'denied',
+      'functionality_storage': 'granted',
+      'personalization_storage': state.marketing ? 'granted' : 'denied',
+      'security_storage': 'granted',
+    });
+  },
+
+  onReject: () => {
+    gtag('consent', 'update', {
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'denied',
+      'personalization_storage': 'denied',
+    });
+  },
+
+  onWithdraw: () => {
+    gtag('consent', 'update', {
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'denied',
+      'personalization_storage': 'denied',
+    });
+  },
+});
+```
+
+### Consent Mode Parameters
+
+| Parameter | Description |
+|-----------|-------------|
+| `ad_user_data` | Ads personalization using user data |
+| `ad_personalization` | Ads personalization |
+| `analytics_storage` | Google Analytics 4 & Universal Analytics |
+| `functionality_storage` | Website functionality |
+| `personalization_storage` | Site personalization |
+| `security_storage` | Security & fraud prevention |
+
+---
+
+## Google Analytics 4 (GA4)
+
+### Basic Integration
+
+```javascript
+// Load GA4 only after consent
+consent.on('consent', (state) => {
+  if (state.analytics) {
+    // Load GA4 tag
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX';
+    document.head.appendChild(script);
+
+    // Initialize gtag
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  }
+});
+```
+
+### Advanced GA4 Events
+
+```javascript
+// Track consent changes as events
+consent.on('consent', (state) => {
+  if (window.gtag) {
+    gtag('event', 'consent_given', {
+      analytics: state.analytics,
+      marketing: state.marketing,
+    });
+  }
+});
+```
+
+---
+
+## Google Tag Manager (GTM)
+
+### Container Integration
+
+```javascript
+// 1. Add GTM tag with consent mode
+consent.on('init', () => {
+  // GTM respects Google Consent Mode settings
+  // Configure in GTM dashboard with consent checks
+});
+
+// 2. Push consent events to dataLayer
+consent.on('consent', (state) => {
+  window.dataLayer.push({
+    event: 'consent_update',
+    analytics_consent: state.analytics,
+    marketing_consent: state.marketing,
+  });
+});
+
+// 3. In GTM, use triggers based on dataLayer events
+// Trigger: Event = consent_update AND analytics_consent = true
+```
+
+---
+
+## IAB Transparency and Consent Framework v2.2 (TCF)
+
+### Implementation
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  categories: {
+    // Map to TCF purposes
+    necessary: {
+      label: 'Necessary',
+      required: true,
+      tcfPurpose: 'storage_access', // Purpose 1
+    },
+    analytics: {
+      label: 'Analytics',
+      tcfPurpose: 'measurement', // Purpose 7
+    },
+    marketing: {
+      label: 'Marketing',
+      tcfPurpose: 'personalization', // Purpose 3
+    },
+  },
+
+  // Generate TCF consent string
+  onConsent: async (state) => {
+    const tcfString = generateTCFString(state);
+
+    // Store TCF consent string
+    localStorage.setItem('IABTCF_TCString', tcfString);
+    localStorage.setItem('IABTCF_AddtlConsent', '');
+
+    // Notify vendors
+    window.__tcfapi('addEventListener', 2, (tcData, success) => {
+      if (success && tcData.eventStatus === 'useractioncomplete') {
+        console.log('TCF consent updated');
+      }
+    });
+  },
+});
+
+// Listen for TCF API calls
+window.__tcfapi = window.__tcfapi || function() {};
+```
+
+### TCF String Generation
+
+```javascript
+// Helper to create TCF consent string
+function generateTCFString(consentState) {
+  // Simplified example - actual implementation is complex
+  const purposes = {
+    storage_access: consentState.necessary,
+    personalization: consentState.marketing,
+    measurement: consentState.analytics,
+  };
+
+  // Create base64-encoded TCF string
+  // See IAB TCF specification for full format
+  return encodeTCFString(purposes);
+}
+```
+
+---
+
+## Facebook Pixel
+
+### Basic Integration
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.marketing) {
+    // Load Facebook Pixel
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.body.appendChild(s);
+
+      // After pixel loads
+      fbq('init', 'YOUR_PIXEL_ID');
+      fbq('track', 'PageView');
+    })();
+  }
+});
+
+// Track consent changes
+consent.on('update', (state) => {
+  if (window.fbq) {
+    fbq('track', 'ConsentUpdate', {
+      consent: state.marketing ? 'granted' : 'denied',
+    });
+  }
+});
+```
+
+---
+
+## Microsoft Clarity
+
+### Implementation
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.analytics) {
+    // Load Clarity only after consent
+    (function(c, l, a, r, i, t, y) {
+      c[a] = c[a] || function() {
+        (c[a].q = c[a].q || []).push(arguments);
+      };
+      t = l.createElement(r);
+      t.async = 1;
+      t.src = 'https://www.clarity.ms/tag/p/XXXXXXXXXX';
+      y = l.getElementsByTagName(r)[0];
+      y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', 'YOUR_PROJECT_ID');
+  }
+});
+```
+
+---
+
+## Hotjar
+
+### Integration
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.analytics) {
+    // Load Hotjar tracking
+    (function(h, o, t, j, a, r) {
+      h.hj = h.hj || function() {
+        (h.hj.q = h.hj.q || []).push(arguments);
+      };
+      h._hjSettings = {
+        hjid: HOTJAR_ID,
+        hjsv: 6,
+        hjDebug: false,
+        hjSafeMode: false,
+        hjAbsoluteUrl: false,
+        hjNoLoad: false,
+        hjCookiePolicy: consent.hasConsent('analytics'),
+      };
+      a = o.getElementsByTagName('head')[0];
+      r = o.createElement('script');
+      r.async = 1;
+      r.src = t + h._hjSettings.hjid + j + h._hjSettings.hjsv;
+      a.appendChild(r);
+    })(window, document, '//static.hotjar.com/c/hotjar-', '.js?sv=');
+  }
+});
+```
+
+---
+
+## Segment
+
+### Implementation
+
+```javascript
+consent.on('consent', (state) => {
+  // Load Segment with consent settings
+  analytics.load('SEGMENT_WRITE_KEY', {
+    integrations: {
+      'All': state.analytics,
+      'Google Analytics': state.analytics,
+      'Facebook Pixel': state.marketing,
+      'Mixpanel': state.analytics,
+    },
+  });
+
+  // Track consent event
+  analytics.track('Consent Given', {
+    analytics: state.analytics,
+    marketing: state.marketing,
+  });
+});
+```
+
+---
+
+## Custom Analytics Service
+
+### Example Implementation
+
+```javascript
+// Track consent to your own backend
+const logConsentToServer = async (state) => {
+  try {
+    const response = await fetch('/api/consent-log', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        consentState: state,
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        referrer: document.referrer,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log('Consent logged:', result);
+  } catch (error) {
+    console.error('Failed to log consent:', error);
+  }
+};
+
+consent.on('storage_updated', logConsentToServer);
+```
+
+---
+
+## CDP Integration (Amplitude, Mixpanel, etc.)
+
+### Amplitude
+
+```javascript
+consent.on('consent', (state) => {
+  if (window.amplitude) {
+    // Set user properties for consent
+    amplitude.setUserProperties({
+      'analytics_consent': state.analytics,
+      'marketing_consent': state.marketing,
+    });
+
+    // Track consent event
+    amplitude.logEvent('Consent Given', {
+      analytics: state.analytics,
+      marketing: state.marketing,
+    });
+  }
+});
+```
+
+### Mixpanel
+
+```javascript
+consent.on('consent', (state) => {
+  if (window.mixpanel) {
+    // Track consent in Mixpanel
+    mixpanel.track('Consent Given', {
+      analytics: state.analytics,
+      marketing: state.marketing,
+    });
+
+    // Set user properties
+    mixpanel.people.set({
+      'analytics_consent': state.analytics,
+      'marketing_consent': state.marketing,
+    });
+  }
+});
+```
+
+---
+
+## Ad Network Integration
+
+### Google Ads
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.marketing) {
+    // Load Google Ads conversion tracking
+    gtag('event', 'conversion', {
+      send_to: 'AW-XXXXXXXXX/xxxxxxxxxxxxxx-xxxxxxxxx',
+    });
+  }
+});
+```
+
+### LinkedIn Ads
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.marketing) {
+    // Load LinkedIn Insight Tag
+    _linkedin_partner_id = 'XXXXXXXXX';
+    window._linkedin_data_partner_ids =
+      window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+  }
+});
+```
+
+---
+
+## Email Service Integration
+
+### Klaviyo
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.marketing) {
+    // Load Klaviyo tracking
+    window.klaviyo =
+      window.klaviyo || [];
+    window.klaviyo.push([
+      'identify',
+      {
+        email: userEmail,
+        properties: {
+          consented_to_marketing: true,
+        },
+      },
+    ]);
+  }
+});
+```
+
+### Mailchimp
+
+```javascript
+consent.on('consent', (state) => {
+  if (state.marketing && window.mc4wp) {
+    // Enable Mailchimp form integration
+    window.mc4wp.forms.on('submit', function(form) {
+      // Form submission handling
+    });
+  }
+});
+```
+
+---
+
+## CRM Integration
+
+### HubSpot
+
+```javascript
+consent.on('consent', (state) => {
+  if (window.hbspt) {
+    // Set HubSpot tracking consent
+    hbspt.analytics.setTrackingConsentState(
+      state.analytics || state.marketing
+    );
+  }
+});
+```
+
+---
+
+## Integration Best Practices
+
+### 1. Load Scripts Conditionally
+
+```javascript
+// ✅ Good: Only load when consented
+consent.on('consent', (state) => {
+  if (state.analytics) {
+    loadAnalyticsScript();
+  }
+});
+
+// ❌ Avoid: Loading all scripts
+loadAnalyticsScript();
+loadMarketingScript();
+```
+
+### 2. Handle Script Failures
+
+```javascript
+consent.on('consent', async (state) => {
+  if (state.analytics) {
+    try {
+      await loadAnalytics();
+    } catch (error) {
+      console.error('Analytics load failed:', error);
+      // Fallback behavior
+    }
+  }
+});
+```
+
+### 3. Respect Withdrawal
+
+```javascript
+consent.on('withdraw', () => {
+  // Remove all third-party tracking
+  if (window.gtag) {
+    window.gtag('consent', 'update', {
+      'analytics_storage': 'denied',
+      'ad_user_data': 'denied',
+    });
+  }
+
+  // Disable other services
+  disableAnalytics();
+  disableMarketing();
+});
+```
+
+### 4. Maintain Service Consistency
+
+```javascript
+// Update all services when consent changes
+consent.on('update', (state) => {
+  updateGoogleConsent(state);
+  updateFacebookPixel(state);
+  updateAmplitude(state);
+  updateServerBackend(state);
+});
+```
+
+---
+
+## Integration Testing
+
+Test your integrations:
+
+```javascript
+// Verify Google Consent Mode
+console.log('Google Consent Mode state:');
+window.dataLayer.forEach(item => {
+  if (item.event === 'consent') {
+    console.log(item);
+  }
+});
+
+// Verify TCF
+console.log('TCF Consent String:', localStorage.getItem('IABTCF_TCString'));
+
+// Verify tracking is loaded
+console.log('GA loaded:', !!window.gtag);
+console.log('FB Pixel loaded:', !!window.fbq);
+```
+
+---
+
+## Next Steps
+
+- See [Events](/api/events) for custom event handling
+- Check [Configuration](/guides/configuration) for setup
+- Review [API Reference](/api/cookie-consent) for methods

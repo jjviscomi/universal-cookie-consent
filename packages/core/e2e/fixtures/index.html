@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Fixture</title>
+</head>
+<body>
+  <h1>Cookie Consent E2E Test Page</h1>
+  <p>This page is used by Playwright e2e tests.</p>
+
+  <script src="/dist/index.iife.js"></script>
+  <script>
+    // Expose init helper for tests
+    window.__initBanner = function(overrides) {
+      var defaults = {
+        position: 'bar-bottom',
+        theme: {
+          primaryColor: '#4338ca',
+          backgroundColor: '#ffffff',
+          textColor: '#1e293b',
+          borderColor: '#e2e8f0',
+          buttonColor: '#4338ca',
+          buttonTextColor: '#ffffff',
+          secondaryButtonColor: '#f1f5f9',
+          secondaryButtonTextColor: '#334155',
+          borderRadius: '12px',
+          darkMode: false,
+        },
+        categories: [
+          { id: 'necessary', label: 'Necessary', description: 'Essential cookies for basic site functionality.', required: true, enabled: true },
+          { id: 'analytics', label: 'Analytics', description: 'Help us understand how visitors interact with our site.', required: false, enabled: false },
+          { id: 'marketing', label: 'Marketing', description: 'Used to deliver relevant advertisements.', required: false, enabled: false },
+        ],
+        translations: {
+          title: 'We value your privacy',
+          description: 'We use cookies to enhance your browsing experience.',
+          acceptAll: 'Accept All',
+          rejectAll: 'Reject All',
+          savePreferences: 'Save Preferences',
+          managePreferences: 'Manage',
+          necessary: 'Necessary',
+          functional: 'Functional',
+          analytics: 'Analytics',
+          marketing: 'Marketing',
+          social_media: 'Social Media',
+          necessary_description: 'Required',
+          functional_description: 'Functional',
+          analytics_description: 'Analytics',
+          marketing_description: 'Marketing',
+          social_media_description: 'Social',
+          privacyPolicy: 'Privacy Policy',
+          poweredBy: 'Powered by',
+          cookiePreferences: 'Cookie Preferences',
+          readMore: 'Read More',
+          close: 'Close',
+          allowAll: 'Allow All',
+          denyAll: 'Deny All',
+          customise: 'Customise',
+        },
+        privacyPolicyUrl: 'https://example.com/privacy',
+        showPoweredBy: false,
+        animations: true,
+        a11y: { keyboardNav: true, focusManagement: true, ariaLabels: true },
+        rtl: false,
+      };
+
+      // Merge overrides
+      var config = Object.assign({}, defaults, overrides || {});
+      if (overrides && overrides.theme) {
+        config.theme = Object.assign({}, defaults.theme, overrides.theme);
+      }
+      if (overrides && overrides.translations) {
+        config.translations = Object.assign({}, defaults.translations, overrides.translations);
+      }
+      if (overrides && overrides.a11y) {
+        config.a11y = Object.assign({}, defaults.a11y, overrides.a11y);
+      }
+
+      var banner = new UniversalCookieConsent.CookieBanner(config);
+      banner.render();
+      window.__banner = banner;
+      return banner;
+    };
+
+    // Expose destroy helper
+    window.__destroyBanner = function() {
+      if (window.__banner) {
+        window.__banner.destroy();
+        window.__banner = null;
+      }
+      // Clean up any lingering styles
+      var styleEl = document.getElementById('uc-banner-styles');
+      if (styleEl) styleEl.remove();
+    };
+  </script>
+</body>
+</html>

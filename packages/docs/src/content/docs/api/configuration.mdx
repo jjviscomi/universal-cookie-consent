@@ -1,0 +1,552 @@
+---
+title: Configuration Options
+description: Complete reference for all ConsentConfig options
+---
+
+This page documents every configuration option available in the `ConsentConfig` object.
+
+## ConsentConfig Interface
+
+```typescript
+interface ConsentConfig {
+  // Required
+  categories: Record<string, CategoryConfig>;
+
+  // Optional
+  regions?: string[];
+  defaultConsent?: Partial<ConsentState>;
+  banner?: BannerConfig;
+  position?: Position;
+  theme?: Theme;
+  language?: string;
+  translations?: Record<string, Record<string, string>>;
+  storage?: StorageConfig;
+  accessibility?: AccessibilityConfig;
+  analytics?: AnalyticsConfig;
+
+  // Callbacks
+  onInit?: (consent: CookieConsent) => void;
+  onConsent?: (state: ConsentState) => void;
+  onReject?: (categories: string[]) => void;
+  onUpdate?: (state: ConsentState) => void;
+  onWithdraw?: () => void;
+}
+```
+
+---
+
+## Categories
+
+### categories (Required)
+
+Define the cookie categories on your site.
+
+```javascript
+categories: {
+  necessary: {
+    label: 'Necessary Cookies',
+    description: 'Required for functionality',
+    required: true,
+  },
+  analytics: {
+    label: 'Analytics',
+    description: 'Help us improve',
+  },
+  marketing: {
+    label: 'Marketing',
+    description: 'Personalized ads',
+  },
+}
+```
+
+### CategoryConfig Options
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `label` | string | Yes | Display name |
+| `description` | string | No | Human-readable description |
+| `required` | boolean | No | Cannot be unchecked (default: false) |
+| `cookies` | string[] | No | List of specific cookie names |
+| `lawfulBasis` | string | No | Legal basis (GDPR, LGPD) |
+| `sensitive` | boolean | No | Extra protection needed |
+| `purpose` | string | No | Specific purpose identifier |
+| `retention` | string | No | How long cookies kept |
+| `sharing` | string | No | Third-party sharing info |
+
+---
+
+## Regions
+
+### regions (Optional)
+
+Specify which regions/regulations apply.
+
+```javascript
+regions: ['EU', 'CA', 'BR']
+```
+
+**Supported values:**
+- `EU` - European Union (GDPR)
+- `UK` - United Kingdom (GDPR + PECR)
+- `CA` - California (CCPA/CPRA)
+- `BR` - Brazil (LGPD)
+- `CN` - China (PIPL)
+- `JP` - Japan (APPI)
+- `KR` - South Korea (PIPA)
+- `TH` - Thailand (PDPA)
+- `SG` - Singapore (PDPA)
+- `IN` - India (DPDP)
+- `AU` - Australia (Privacy Act)
+- `NZ` - New Zealand (Privacy Act)
+- `ZA` - South Africa (POPIA)
+- `AE` - UAE (PDPL)
+- `CA_PIPEDA` - Canada (PIPEDA)
+- `MX` - Mexico (LFPDPPP)
+- `ID` - Indonesia (Law 27/2022)
+
+**Default:** [] (no specific region)
+
+Library automatically applies correct consent model (opt-in vs opt-out) and requirements.
+
+---
+
+## Default Consent
+
+### defaultConsent (Optional)
+
+Set initial consent state for new users.
+
+```javascript
+defaultConsent: {
+  necessary: true,    // Always true
+  analytics: false,   // Explicit opt-in
+  marketing: false,
+}
+```
+
+**Type:** Partial<ConsentState>
+
+**Notes:**
+- `necessary` should always be true
+- Other categories default to false (opt-in model)
+- Can vary by region configuration
+
+---
+
+## Banner Configuration
+
+### banner (Optional)
+
+Customize banner text and display options.
+
+```javascript
+banner: {
+  title: 'Cookie Consent',
+  description: 'We use cookies to enhance your experience.',
+  privacyUrl: '/privacy',
+  learnMoreUrl: '/cookies',
+  acceptButton: 'Accept All',
+  rejectButton: 'Reject',
+  manageButton: 'Manage',
+  saveButton: 'Save',
+  acceptNecessaryButton: 'Necessary Only',
+}
+```
+
+### BannerConfig Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | string | Cookie Consent | Banner heading |
+| `description` | string | We use cookies... | Main text |
+| `privacyUrl` | string | - | Privacy policy link |
+| `learnMoreUrl` | string | - | Cookie explanation link |
+| `doNotSellUrl` | string | - | Do Not Sell link (CCPA) |
+| `acceptButton` | string | Accept All | Accept button label |
+| `rejectButton` | string | Reject | Reject button label |
+| `manageButton` | string | Manage | Preferences button label |
+| `saveButton` | string | Save Preferences | Save preferences label |
+| `acceptNecessaryButton` | string | Necessary Only | Accept necessary only label |
+| `doNotSellButton` | string | Do Not Sell My Info | CCPA opt-out button |
+| `withdrawButton` | string | Withdraw Consent | Withdrawal button |
+| `showNecessaryToggle` | boolean | true | Show necessary toggle |
+| `showFunctionalToggle` | boolean | true | Show functional toggle |
+| `showAnalyticsToggle` | boolean | true | Show analytics toggle |
+| `showMarketingToggle` | boolean | true | Show marketing toggle |
+| `compact` | boolean | false | Compact banner layout |
+
+---
+
+## Position
+
+### position (Optional)
+
+Banner position on screen.
+
+```javascript
+position: 'bottom-right'
+```
+
+**Supported values:**
+- `top-left`
+- `top-center`
+- `top-right`
+- `bottom-left`
+- `bottom-center` (default)
+- `bottom-right`
+
+**Type:** Position (string)
+
+---
+
+## Theme
+
+### theme (Optional)
+
+Visual theme configuration.
+
+```javascript
+// Built-in theme
+theme: 'light'  // 'light' or 'dark'
+
+// Custom colors
+theme: {
+  primary: '#0066cc',
+  background: '#ffffff',
+  text: '#333333',
+  border: '#e0e0e0',
+}
+
+// CSS variable overrides
+theme: {
+  '--ucc-primary': '#0066cc',
+  '--ucc-spacing-lg': '2rem',
+}
+```
+
+**Type:** 'light' | 'dark' | Record<string, string>
+
+### Theme Color Properties
+
+| Property | Default (Light) | Default (Dark) |
+|----------|-----------------|----------------|
+| `primary` | #0066cc | #3b82f6 |
+| `background` | #ffffff | #1f2937 |
+| `surface` | #f9fafb | #111827 |
+| `text` | #111827 | #f3f4f6 |
+| `text_secondary` | #6b7280 | #d1d5db |
+| `border` | #e5e7eb | #374151 |
+
+---
+
+## Language
+
+### language (Optional)
+
+Set the interface language.
+
+```javascript
+language: 'en'
+```
+
+**Supported:**
+- `en` - English
+- `es` - Spanish
+- `fr` - French
+- `de` - German
+- `it` - Italian
+- `pt` - Portuguese
+- `ja` - Japanese
+- `zh` - Chinese (Simplified)
+- `ko` - Korean
+- `th` - Thai
+- `ar` - Arabic
+- `ru` - Russian
+- Many more...
+
+**Default:** 'en'
+
+---
+
+## Translations
+
+### translations (Optional)
+
+Custom translations for any language.
+
+```javascript
+translations: {
+  en: {
+    banner_title: 'Manage Cookies',
+    banner_description: 'We use cookies...',
+    necessary_label: 'Essential',
+    analytics_label: 'Analytics',
+    marketing_label: 'Marketing',
+    accept_button: 'Accept All',
+    reject_button: 'Reject All',
+    manage_button: 'Preferences',
+  },
+  es: {
+    banner_title: 'Gestionar cookies',
+    // ... Spanish translations
+  },
+}
+```
+
+**Type:** Record<string, Record<string, string>>
+
+---
+
+## Storage
+
+### storage (Optional)
+
+Configure consent storage.
+
+```javascript
+storage: {
+  type: 'localStorage',
+  key: 'my_consent',
+  expirationDays: 365,
+  encryptConsent: false,
+}
+```
+
+### StorageConfig Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `type` | string | localStorage | 'localStorage', 'sessionStorage', 'cookies' |
+| `key` | string | consent | Storage key name |
+| `expirationDays` | number | 365 | How long to keep consent |
+| `encrypt` | boolean | false | Encrypt stored consent |
+| `domain` | string | - | Cookie domain (if cookies type) |
+| `secure` | boolean | true | Secure cookie flag |
+| `sameSite` | string | Lax | SameSite attribute |
+
+---
+
+## Accessibility
+
+### accessibility (Optional)
+
+Configure accessibility features.
+
+```javascript
+accessibility: {
+  ariaLabel: 'Cookie consent dialog',
+  focusTrap: true,
+  closeWithEscape: true,
+  highContrast: false,
+  keyboardNav: true,
+}
+```
+
+### AccessibilityConfig Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `ariaLabel` | string | Cookie consent | ARIA label for banner |
+| `focusTrap` | boolean | true | Keep focus in banner |
+| `closeWithEscape` | boolean | true | Close with ESC key |
+| `highContrast` | boolean | false | Increase contrast |
+| `keyboardNav` | boolean | true | Full keyboard navigation |
+| `reducedMotion` | boolean | true | Respect prefers-reduced-motion |
+| `largeText` | boolean | false | Larger default font size |
+
+---
+
+## Analytics
+
+### analytics (Optional)
+
+Configure analytics tracking.
+
+```javascript
+analytics: {
+  trackConsent: true,
+  trackLocation: false,
+  trackBehavior: false,
+  endpoint: '/api/consent-log',
+}
+```
+
+### AnalyticsConfig Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `trackConsent` | boolean | false | Log consent events |
+| `trackLocation` | boolean | false | Log user location |
+| `trackBehavior` | boolean | false | Track banner interactions |
+| `endpoint` | string | - | Server endpoint for logs |
+| `batchRequests` | boolean | true | Batch multiple events |
+| `batchSize` | number | 10 | Events per batch |
+
+---
+
+## Callbacks
+
+### onInit
+
+Called when consent system initializes.
+
+```javascript
+onInit: (consent: CookieConsent) => {
+  console.log('Consent ready');
+}
+```
+
+---
+
+### onConsent
+
+Called when user accepts consent.
+
+```javascript
+onConsent: (state: ConsentState) => {
+  console.log('User consented:', state);
+}
+```
+
+---
+
+### onReject
+
+Called when user rejects categories.
+
+```javascript
+onReject: (categories: string[]) => {
+  console.log('User rejected:', categories);
+}
+```
+
+---
+
+### onUpdate
+
+Called when consent state changes.
+
+```javascript
+onUpdate: (state: ConsentState) => {
+  console.log('Consent updated:', state);
+}
+```
+
+---
+
+### onWithdraw
+
+Called when user withdraws consent.
+
+```javascript
+onWithdraw: () => {
+  console.log('Consent withdrawn');
+}
+```
+
+---
+
+## Complete Configuration Example
+
+Here's a comprehensive example using all major options:
+
+```javascript
+const config = {
+  // Categories
+  categories: {
+    necessary: {
+      label: 'Necessary',
+      description: 'Required for functionality',
+      required: true,
+      cookies: ['SESSIONID'],
+    },
+    analytics: {
+      label: 'Analytics',
+      description: 'Understand site usage',
+      cookies: ['_ga', '_gid'],
+    },
+    marketing: {
+      label: 'Marketing',
+      description: 'Personalized ads',
+      cookies: ['fb_pixel'],
+    },
+  },
+
+  // Regions
+  regions: ['EU', 'CA', 'BR'],
+
+  // Defaults
+  defaultConsent: {
+    necessary: true,
+    analytics: false,
+    marketing: false,
+  },
+
+  // Banner
+  banner: {
+    title: 'Your Privacy Matters',
+    description: 'Choose your preferences below.',
+    privacyUrl: '/privacy',
+    learnMoreUrl: '/cookies',
+    acceptButton: 'Accept All',
+    rejectButton: 'Reject All',
+    manageButton: 'Manage',
+  },
+
+  // Display
+  position: 'bottom-right',
+  theme: 'light',
+  language: 'en',
+
+  // Storage
+  storage: {
+    type: 'localStorage',
+    key: 'user_consent',
+    expirationDays: 365,
+  },
+
+  // Accessibility
+  accessibility: {
+    focusTrap: true,
+    closeWithEscape: true,
+  },
+
+  // Callbacks
+  onInit: (consent) => {
+    console.log('System initialized');
+  },
+  onConsent: (state) => {
+    console.log('Consent given:', state);
+  },
+  onReject: (categories) => {
+    console.log('Rejected:', categories);
+  },
+};
+```
+
+## Type Safety
+
+With TypeScript, get full type checking:
+
+```typescript
+import { ConsentConfig, CategoryConfig } from '@universal-cookie-consent/core';
+
+const categoryConfig: CategoryConfig = {
+  label: 'Analytics',
+  description: 'Understand usage',
+  // TypeScript catches type errors
+};
+
+const config: ConsentConfig = {
+  categories: {
+    analytics: categoryConfig,
+  },
+  // All options are typed
+};
+```
+
+## Next Steps
+
+- See [CookieConsent API](/api/cookie-consent) for method details
+- Check [Events](/api/events) for event documentation
+- Review [Customization](/guides/customization) for styling

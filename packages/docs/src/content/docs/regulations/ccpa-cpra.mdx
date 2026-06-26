@@ -1,0 +1,362 @@
+---
+title: CCPA/CPRA (California)
+description: CCPA and CPRA cookie consent requirements for California
+---
+
+The California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) create unique privacy requirements that differ significantly from GDPR. This guide explains California privacy regulations and how to comply.
+
+## Overview
+
+**Laws:**
+- **CCPA** (California Consumer Privacy Act) - Effective January 1, 2020
+- **CPRA** (California Privacy Rights Act) - Signed November 3, 2020, effective January 1, 2023
+
+**Jurisdiction:** California, USA (applies to any for-profit business processing personal information of California residents, regardless of business location)
+
+**Key Difference from GDPR:** Primarily opt-out model rather than opt-in
+
+**Penalties:**
+- $2,500 per unintentional violation
+- $7,500 per intentional violation
+- Statutory damages: $100-$750 per consumer per incident (private right of action under CPRA)
+
+## Key Requirements
+
+### Cookies Treated as "Personal Information"
+
+CCPA/CPRA treats cookies as personal information because they are device-specific identifiers.
+
+**What this means:**
+- You must disclose all cookies in your privacy policy
+- You must provide opt-out mechanisms
+- Consumers have the right to know, delete, and opt-out
+
+**In practice:** You need different mechanisms than GDPR requires.
+
+### "Do Not Sell My Personal Information" (DNSMPI)
+
+You must provide a conspicuous link to opt-out of the sale or sharing of personal information.
+
+**Display requirement:** Link must be "clear and conspicuous" (many interpret this as on homepage)
+
+**Common locations:**
+- Footer of website
+- Homepage footer
+- Dedicated privacy center
+
+**Link text:** Must include or reference "Do Not Sell My Personal Information" or "Opt-Out of Sale of Personal Information"
+
+**Implementation:**
+```html
+<!-- On your homepage/footer -->
+<a href="/optout">Do Not Sell My Personal Information</a>
+<!-- or -->
+<a href="/privacy">Your Privacy Choices</a>
+```
+
+### Opt-Out Mechanism
+
+Provide a way for users to opt-out of the sale/sharing of their information.
+
+**CPRA additions:**
+- "Do Not Sell or Share My Personal Information" (sharing added in CPRA)
+- Distinction between sale and sharing
+- More granular consumer rights
+
+**Implementation:**
+```javascript
+const consent = new CookieConsent({
+  regions: ['CA'],
+  banner: {
+    title: 'Your Privacy Choices',
+    description: 'We may share your information with third parties. Click below to opt-out.',
+    doNotSellButton: 'Do Not Sell My Information',
+  },
+  onOptOut: (categories) => {
+    // Disable third-party cookies
+    disableThirdPartyCookies();
+  },
+});
+```
+
+### Minors (Under 13 and 13-16)
+
+Different rules apply for minors:
+
+**Under 13 years old:**
+- Parental consent required for any cookie use
+- Cannot rely on consumer's own consent
+- Opt-in only model
+
+**Ages 13-16:**
+- CPRA allows minors to opt-in themselves (CCPA allowed parental opt-in)
+- Still more protective than for adults
+- Stricter than general CCPA rules
+
+**Implementation:**
+```javascript
+const minorAgeGate = async () => {
+  const age = await askUserAge();
+
+  if (age < 13) {
+    // Require parental consent
+    showParentalConsentForm();
+  } else if (age < 16) {
+    // Require minor opt-in
+    consent.restrictToMinors();
+  }
+};
+```
+
+### Privacy Policy Requirements
+
+Your privacy policy must explain:
+- What personal information is collected
+- Purposes of collection
+- Categories of sources
+- Retention periods
+- Consumer rights
+- How to exercise rights
+
+**No CCPA exemption:** Privacy policy is required regardless of cookie usage.
+
+### Consumer Rights (Expanded by CPRA)
+
+Under CPRA, consumers have:
+
+**1. Right to Know**
+- What personal information you collect
+- Sources of that information
+- How you use it
+
+**2. Right to Delete**
+- Request deletion of personal information
+- Must delete within 45 days (with exceptions)
+
+**3. Right to Opt-Out**
+- Of sale of personal information
+- Of sharing (new in CPRA)
+- Of processing for targeted advertising
+
+**4. Right to Correct** (CPRA only)
+- Correct inaccurate personal information
+
+**5. Right to Limit** (CPRA only)
+- Limit use and disclosure of personal information
+
+**6. Right to Opt-In After Opting Out** (CPRA only)
+- Users can change their mind
+
+### Global Privacy Control (GPC)
+
+Respect the Global Privacy Control (GPC) signal.
+
+**What it is:** Browser/device setting indicating user's opt-out preference
+
+**CPRA requirement:** "Financially incentivized" collection of personal information cannot override explicit GPC signal
+
+**Implementation:**
+```javascript
+const respectGPC = () => {
+  const hasGPC = navigator.globalPrivacyControl === true;
+
+  if (hasGPC) {
+    // Treat as opt-out signal
+    consent.grantConsent({
+      necessary: true,
+      // All others false
+    });
+  }
+};
+
+respectGPC();
+```
+
+## CCPA vs CPRA: Key Differences
+
+| Feature | CCPA | CPRA |
+|---------|------|------|
+| Effective Date | Jan 1, 2020 | Jan 1, 2023 |
+| Primary Model | Opt-out | Opt-out |
+| Minors 13-16 | Parental consent required | Minor can consent |
+| Right to Correct | No | Yes |
+| Right to Limit | No | Yes |
+| Definition of Sale | Broad | Narrower (selling data for money) |
+| Sharing (non-sale) | No | Yes |
+| Automated Decision Making | Limited | Restricted |
+| Opt-Out of Targeting | Recommended | Recommended |
+| Data Broker Rules | No | Yes |
+| Service Provider Rules | Basic | Enhanced |
+
+## Comparison: GDPR vs CCPA/CPRA
+
+| Aspect | GDPR | CCPA/CPRA |
+|--------|------|----------|
+| **Model** | Opt-in (prior consent) | Opt-out (after collection) |
+| **Scope** | Personal data | Personal information |
+| **Cookies** | Require consent | Don't require consent but must disclose |
+| **Consent Focus** | Before setting cookies | Disclosure in privacy policy |
+| **Right to Refuse** | Consent is refused | Can opt-out post-collection |
+| **Service Exemption** | Necessary only | Can use for service if disclosed |
+| **Penalties** | €20M or 4% revenue | $2,500-$7,500 per violation |
+| **Private Right of Action** | Limited | Yes (§1798.150+) |
+
+## Configuration for CCPA/CPRA
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Specify California region
+  regions: ['CA'],
+
+  // CPRA requires awareness of opt-out rights
+  categories: {
+    necessary: {
+      label: 'Necessary Cookies',
+      description:
+        'Required for website functionality. Cannot be disabled.',
+      required: true,
+    },
+    analytics: {
+      label: 'Analytics',
+      description:
+        'Help us understand how you use our site. We may share this data with analytics providers.',
+    },
+    marketing: {
+      label: 'Marketing and Advertising',
+      description:
+        'Used to show you relevant ads. We may sell or share this information with advertisers.',
+    },
+  },
+
+  // CCPA/CPRA default: can set cookies by default, but must allow opt-out
+  defaultConsent: {
+    necessary: true,
+    analytics: true,
+    marketing: true,
+  },
+
+  // Banner configuration
+  banner: {
+    title: 'Your Privacy',
+    description:
+      'We and our partners may collect your information. You can opt-out of the sale or sharing of your information.',
+    privacyUrl: '/privacy-policy',
+    doNotSellUrl: '/opt-out',
+    doNotSellButton: 'Do Not Sell or Share My Personal Information',
+    acceptButton: 'Accept',
+    rejectButton: 'Reject',
+  },
+
+  // GPC support
+  respectGPC: true,
+
+  // Storage
+  storage: {
+    type: 'localStorage',
+    key: 'ca_privacy_preferences',
+  },
+
+  // Handle opt-out
+  onOptOut: (categories) => {
+    console.log('User opted out of:', categories);
+    // Disable related cookies
+    disableThirdPartyCookies();
+  },
+});
+
+consent.mount('#app');
+consent.show();
+
+// Also show DNSMPI link separately
+showPrivacyChoicesLink();
+```
+
+## Best Practices for CCPA/CPRA Compliance
+
+### 1. Clear and Conspicuous Notices
+
+- Privacy policy easily accessible
+- Cookie purposes clearly explained
+- Opt-out mechanisms visible
+
+### 2. Functional Opt-Out
+
+- Opt-out link must work
+- Opt-out must prevent data collection
+- Opt-out must be honored across devices (with authentication)
+
+### 3. Respect User Signals
+
+- Honor GPC (Global Privacy Control)
+- Respect browser opt-out signals
+- Provide website-level opt-out option
+
+### 4. Document Decisions
+
+- Track which categories user opted out of
+- Log opt-out time and mechanism
+- Maintain audit trail
+
+### 5. Honor Requests
+
+- Respond to data deletion requests within 45 days
+- Respond to access requests within 45 days
+- Respond to opt-out requests immediately
+
+### 6. Handle Child Data
+
+- Age gate for users under 13
+- Require parental consent for under 13
+- Accept minor consent for 13-16 (CPRA)
+
+## Data Deletion Requests
+
+You must honor data deletion requests:
+
+```javascript
+// Handle deletion requests
+async function handleDataDeletionRequest(consumerId) {
+  // Verify consumer identity
+  const verified = await verifyConsumerIdentity(consumerId);
+
+  if (!verified) {
+    return { status: 'denial_reason', reason: 'Unable to verify' };
+  }
+
+  // Delete personal information
+  await deleteConsumerData(consumerId);
+
+  // Notify service providers to delete
+  await notifyServiceProviders(consumerId);
+
+  // Log the deletion
+  logDeletionRequest(consumerId);
+
+  return { status: 'success', deletedAt: new Date() };
+}
+```
+
+## Recent CCPA/CPRA Enforcement
+
+Enforcement has been limited but increasing:
+
+- **2020-2022:** Low enforcement, primarily guidance
+- **2023+:** Increased enforcement from California AG
+- **Key actions:** Targeting unclear privacy policies, non-functional opt-outs
+
+**Lesson:** Ensure your privacy mechanisms actually work.
+
+## Resources
+
+- [California Consumer Privacy Act](https://oag.ca.gov/privacy/ccpa)
+- [California Privacy Rights Act](https://oag.ca.gov/privacy/cpra)
+- [CCPA FAQ from CA AG](https://oag.ca.gov/privacy/ccpa/faq)
+- [CPRA FAQs](https://oag.ca.gov/privacy/cpra/facts-for-business)
+
+## Next Steps
+
+- Review [GDPR](/regulations/gdpr) for comparison
+- Check [Overview](/regulations/overview) for other regulations
+- See [Configuration](/guides/configuration) for setup options

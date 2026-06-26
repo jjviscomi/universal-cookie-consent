@@ -1,0 +1,487 @@
+---
+title: PIPL (China)
+description: PIPL cookie consent requirements for China
+---
+
+The Personal Information Protection Law (PIPL) is China's comprehensive privacy law, establishing strict requirements for collecting and processing personal information from Chinese residents. This guide explains PIPL requirements and how to comply.
+
+## Overview
+
+**Full Name:** Personal Information Protection Law (个人信息保护法)
+
+**Jurisdiction:** China (applies to any organization processing personal information of Chinese residents)
+
+**Adopted:** August 20, 2021
+
+**Effective Date:** November 1, 2021
+
+**Enforcing Bodies:**
+- Cyberspace Administration of China (CAC)
+- China's State Council
+- Provincial regulators
+
+**Penalties:** Up to CNY 50 million or 5% of annual revenue, criminal liability possible
+
+## Key Requirements
+
+### Affirmative Consent Required
+
+PIPL requires explicit, affirmative consent before collecting personal information.
+
+**Requirements:**
+- Clear, conspicuous request
+- User must actively agree
+- No pre-checked boxes
+- No coercion
+- Easy to refuse
+- Easy to withdraw
+
+**For cookies:** This means opt-in consent is mandatory, stricter than GDPR in some respects.
+
+### Purpose Limitation
+
+Personal information can only be used for the purpose disclosed when collecting it.
+
+**What this means:**
+- Each cookie category must have clear purpose
+- Data cannot be repurposed without new consent
+- Data minimization required
+- Collection must be limited to necessary information
+
+**For cookies:** Clearly state why each cookie is used, cannot change purposes without new consent.
+
+### Data Minimization
+
+Only collect personal information necessary for stated purposes.
+
+**Requirement:**
+- Don't collect "just in case" data
+- Don't use cookies broader than needed
+- Minimize personal data in cookies
+- Provide option to use service with fewer cookies
+
+**For cookies:** Only set cookies essential for stated purposes.
+
+### Transparency and Disclosure
+
+Provide clear, accessible privacy information.
+
+**Required disclosures:**
+- Personal information collected
+- Collection methods and purposes
+- Data storage and processing information
+- User rights
+- How to contact the organization
+- Third-party sharing information
+
+**In Chinese:** Privacy notices must be in Chinese, no enforcement of English-only policies.
+
+### User Rights
+
+Users have extensive rights:
+
+**1. Right to Know**
+- What personal information is collected
+- How it's used and shared
+- Who can access it
+
+**2. Right to Access**
+- Get a copy of their personal information
+- Know how it's being used
+
+**3. Right to Correction**
+- Correct inaccurate information
+- Complete incomplete information
+
+**4. Right to Deletion**
+- Delete their information
+- Some exceptions apply
+
+**5. Right to Withdraw Consent**
+- Withdraw consent at any time
+- No penalties
+
+**6. Right to Object**
+- Object to certain processing
+
+### Sensitive Personal Information
+
+Extra protections required:
+
+**Categories:**
+- Biometric data
+- Religious beliefs
+- Medical records
+- Financial account information
+- Location data
+
+**Requirements:**
+- Consent must be explicit (not implied)
+- Clear purpose disclosure
+- Data minimization
+- Secure storage
+- Limited sharing
+- Clear retention period
+
+**For cookies:** If sensitive data is collected, ensure explicit consent and minimal retention.
+
+### Cross-Border Data Transfer
+
+Special rules for transferring data outside China.
+
+**Requirements:**
+- Affirmative consent for cross-border transfer
+- Standard contractual clauses
+- Security assessments
+- CAC approval may be required
+
+**For cookies:** If using foreign analytics or ad services, obtain consent and ensure data protection.
+
+## PIPL vs GDPR
+
+| Aspect | PIPL | GDPR |
+|--------|------|------|
+| **Consent Model** | Explicit opt-in | Explicit opt-in |
+| **Legal Bases** | Primarily consent | Multiple bases |
+| **Purpose Limitation** | Strict | Strict |
+| **Data Minimization** | Required | Required |
+| **User Rights** | Comprehensive | Comprehensive |
+| **Sensitive Data** | Biometric, medical, etc. | Special categories |
+| **Cross-border** | Requires CAC approval | Adequacy/transfers |
+| **Data Protection Officer** | Not required | May be required |
+| **Private Right of Action** | No (government only) | Yes |
+| **Enforcement** | CAC, provincial | National DPAs |
+| **Penalties** | Up to 5% revenue | Up to 4% revenue |
+
+## PIPL vs CCPA/CPRA
+
+| Aspect | PIPL | CCPA/CPRA |
+|--------|------|----------|
+| **Model** | Opt-in | Opt-out |
+| **Consent Required** | Yes, always | Only for some uses |
+| **Purpose Limitation** | Strict | Flexible |
+| **User Rights** | Consent withdrawal | Opt-out |
+| **Sensitive Data** | Restricted | Not specially restricted |
+| **Enforcement** | Government | Government + private |
+
+## Configuration for PIPL
+
+```javascript
+import { CookieConsent } from '@universal-cookie-consent/core';
+
+const consent = new CookieConsent({
+  // Specify China region
+  regions: ['CN'],
+
+  // PIPL requires explicit opt-in for all non-essential cookies
+  categories: {
+    necessary: {
+      label: '必要的Cookies',
+      description:
+        '这些Cookies对于网站的正常运行至关重要。它们不涉及个人信息的处理，无需征求您的同意。',
+      required: true,
+      purpose: 'website_functionality',
+    },
+    analytics: {
+      label: '分析Cookies',
+      description:
+        '这些Cookies帮助我们理解您如何使用我们的网站，以便我们可以改进我们的服务。我们需要您的明确同意来收集这些数据。',
+      purpose: 'analytics',
+      sensitive: false,
+    },
+    marketing: {
+      label: '市场营销Cookies',
+      description:
+        '这些Cookies用于向您展示相关广告。我们需要您的明确同意来使用这些Cookies。',
+      purpose: 'marketing',
+      sensitive: false,
+    },
+  },
+
+  // PIPL default: must opt-in to non-essential
+  defaultConsent: {
+    necessary: true,
+    analytics: false,
+    marketing: false,
+  },
+
+  // Chinese language
+  language: 'zh',
+
+  // Banner configuration in Chinese
+  banner: {
+    title: '隐私和Cookies',
+    description:
+      '我们使用Cookies来改善您的体验。请查看我们的隐私政策以了解更多信息。',
+    privacyUrl: '/privacy-policy-cn',
+    learnMoreUrl: '/cookies-cn',
+    acceptButton: '同意全部',
+    rejectButton: '仅同意必要的',
+    manageButton: '管理偏好',
+  },
+
+  // PIPL-compliant storage and logging
+  storage: {
+    type: 'localStorage',
+    key: 'pipl_consent',
+    expirationDays: 365,
+  },
+
+  // Mandatory logging for PIPL compliance
+  onConsent: (state) => {
+    // Document consent with timestamp, purpose, and retention
+    logConsent({
+      timestamp: new Date().toISOString(),
+      consentVersion: '1.0.0',
+      categories: state,
+      purposes: {
+        necessary: 'website_functionality',
+        analytics: state.analytics ? 'analytics' : null,
+        marketing: state.marketing ? 'marketing' : null,
+      },
+      retention: '365 days',
+      consentMechanism: 'explicit_opt_in',
+    });
+  },
+
+  // Handle withdrawal
+  onWithdraw: () => {
+    // Clear all consented cookies
+    clearAllConsentedCookies();
+    logWithdrawal({
+      timestamp: new Date().toISOString(),
+    });
+  },
+});
+
+consent.mount('#app');
+consent.show();
+```
+
+## Cross-Border Data Transfer Compliance
+
+If your analytics or marketing services are hosted outside China:
+
+```javascript
+// Add cross-border transfer notice
+const crossBorderNotice = `
+Our analytics provider is located outside China.
+Your data will be transferred and stored outside mainland China.
+We require your explicit consent for this cross-border transfer.
+`;
+
+const consent = new CookieConsent({
+  categories: {
+    analytics: {
+      label: 'Analytics',
+      description: 'Help us improve. Data transferred outside China.',
+      transferOutsideChina: true,
+    },
+  },
+});
+```
+
+## Purpose Limitation Example
+
+PIPL requires clear purposes tied to each information collection:
+
+```javascript
+// Map cookies to specific purposes
+const cookiePurposeMap = {
+  'session_id': {
+    purpose: 'website_functionality',
+    retention: 'session',
+    category: 'necessary',
+  },
+  '_ga': {
+    purpose: 'analytics',
+    retention: '365 days',
+    category: 'analytics',
+    description: 'Understand user behavior to improve services',
+  },
+  'fb_pixel': {
+    purpose: 'marketing',
+    retention: '365 days',
+    category: 'marketing',
+    description: 'Show relevant advertisements',
+  },
+};
+
+// Only set cookies with documented purposes
+const setCookieWithPurpose = (name, value) => {
+  const purpose = cookiePurposeMap[name];
+
+  // Check if user consented to this purpose
+  if (consent.hasConsent(purpose.category)) {
+    document.cookie = `${name}=${value}; path=/`;
+    logCookieSet(name, purpose);
+  }
+};
+```
+
+## User Rights Implementation
+
+Implement all required user rights:
+
+```javascript
+// Right to know
+const getUserInformation = async (userId) => {
+  return {
+    dataCollected: ['session_id', '_ga', 'preferences'],
+    purposes: ['functionality', 'analytics'],
+    thirdParties: ['Google Analytics'],
+    storageLocation: ['China', 'US'],
+    retentionPeriod: '365 days',
+  };
+};
+
+// Right to delete
+const deleteUserData = async (userId) => {
+  await database.deleteUser(userId);
+  clearUserCookies(userId);
+  logDeletion(userId);
+};
+
+// Right to withdraw consent
+const withdrawConsent = (userId) => {
+  consent.withdraw();
+  clearConsentedCookies();
+  logWithdrawal(userId);
+};
+
+// Right to object
+const objectToProcessing = async (userId, processingType) => {
+  // Disable specified processing
+  disableProcessing(userId, processingType);
+  logObjection(userId, processingType);
+};
+```
+
+## Sensitive Personal Information Handling
+
+If collecting biometric or medical data:
+
+```javascript
+const consent = new CookieConsent({
+  categories: {
+    sensitive: {
+      label: '敏感个人信息',
+      description:
+        '这类信息需要您的明确同意。我们将采取额外的安全措施来保护这些信息。',
+      sensitive: true,
+      securityMeasures: ['encryption', 'access_control', 'audit_logging'],
+      retention: 'minimal',
+      sharing: 'no_third_party',
+    },
+  },
+});
+```
+
+## CAC Compliance Checklist
+
+For operations in China:
+
+- [ ] Privacy policy in Chinese
+- [ ] Clear consent mechanism (explicit opt-in)
+- [ ] Purpose disclosure for each data element
+- [ ] User rights implementation (access, delete, withdraw)
+- [ ] Security measures documented
+- [ ] Data retention periods specified
+- [ ] Cross-border transfer procedures
+- [ ] Regular security audits
+- [ ] Incident response procedures
+- [ ] Regular compliance reviews
+
+## Recent PIPL Enforcement (2023-2025)
+
+CAC enforcement is increasing:
+
+**2021-2022:**
+- Initial compliance period
+- Focus on major tech platforms
+
+**2023-2025:**
+- Expanded enforcement
+- Fines for dark patterns
+- Requirements for security assessments
+- Increased scrutiny of cross-border transfers
+
+**Notable enforcement:**
+- Fines for unclear consent mechanisms
+- Orders to improve data security
+- Restrictions on data transfers
+
+**Key lesson:** CAC is particularly focused on consent mechanisms being genuinely voluntary and user-friendly.
+
+## Best Practices for PIPL Compliance
+
+### 1. Explicit Consent
+
+- Clear opt-in for all non-essential cookies
+- No pre-checked boxes
+- No coercion
+
+### 2. Purpose Clarity
+
+- State clear purposes for each cookie
+- No repurposing without new consent
+- Link cookies to specific purposes
+
+### 3. Data Minimization
+
+- Collect only necessary data
+- Delete unnecessary data
+- Minimize retention periods
+
+### 4. Transparency
+
+- Accessible privacy policy in Chinese
+- Clear cookie explanations
+- Easy-to-find user rights mechanisms
+
+### 5. Security
+
+- Encryption for personal information
+- Access controls
+- Regular security audits
+- Incident response procedures
+
+### 6. User Rights
+
+- Easy withdrawal of consent
+- Easy data access requests
+- Easy deletion requests
+- Easy objection mechanisms
+
+## Chinese Language Considerations
+
+Ensure your implementation is in Chinese:
+
+```javascript
+const chineseConsent = new CookieConsent({
+  language: 'zh', // Simplified Chinese
+  banner: {
+    title: '隐私和Cookies',
+    description: '我们使用Cookies来改善您的浏览体验。',
+  },
+  translations: {
+    zh: {
+      // Full Chinese translations
+    },
+  },
+});
+```
+
+## Resources
+
+- [PIPL Official Text (Chinese)](http://www.npc.gov.cn/npc/c30834/202108/e47f2b5e1a87481abfed4b5e280201ca.shtml)
+- [CAC Official Website](https://www.cac.gov.cn/)
+- [CAC PIPL Enforcement](https://www.cac.gov.cn/2022-01/27/c_1642894053893754.htm)
+- [PIPL Enforcement Guide](https://www.cac.gov.cn/)
+
+## Next Steps
+
+- Review [Overview](/regulations/overview) for global context
+- Compare with [GDPR](/regulations/gdpr)
+- Check [Configuration](/guides/configuration) for setup
+- Review [Legal Disclaimer](/legal/disclaimer)
