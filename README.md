@@ -1,11 +1,8 @@
 # Universal Cookie Consent
 
-[![npm version](https://img.shields.io/npm/v/universal-cookie-consent.svg)](https://www.npmjs.com/package/universal-cookie-consent)
-[![Build Status](https://github.com/jjviscomi/universal-cookie-consent/actions/workflows/test.yml/badge.svg)](https://github.com/jjviscomi/universal-cookie-consent/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](http://creativecommons.org/licenses/by/4.0/)
 [![Coverage Status](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](./coverage)
-[![Bundle Size](https://img.shields.io/badge/gzip-<15KB-blue.svg)](./packages/core)
 
 A framework-agnostic, fully customizable cookie consent banner compliant with 20+ global privacy regulations.
 
@@ -15,14 +12,13 @@ A framework-agnostic, fully customizable cookie consent banner compliant with 20
 - **47 Languages** – Built-in translations for global audiences
 - **WCAG 2.2 Level AA** – Fully accessible to users with disabilities
 - **20+ Regulations** – GDPR, CCPA/CPRA, LGPD, PIPL, POPIA, UK GDPR, PDPA, PIPA, APPI, DPDP, PIPEDA, and more
-- **Lightweight** – < 15KB gzip, optimized for performance
+- **Lightweight** – No external dependencies for core functionality
 - **Google Consent Mode v2** – Seamless integration with Google Analytics and ad platforms
 - **IAB TCF v2.2** – Transparent and Consent Framework compliance
 - **GPC Detection** – Respects Global Privacy Control signals
 - **Fully Customizable** – Colors, fonts, categories, text, and behavior
 - **Dark Mode** – Light/dark theme support out of the box
 - **RTL Support** – Right-to-left language support
-- **CSP Compatible** – No inline styles, works with Content Security Policy
 - **TypeScript First** – Full type definitions included
 - **100% Test Coverage** – Unit and E2E tests included
 - **Open Source** – MIT license (code) + CC BY 4.0 (documentation)
@@ -54,129 +50,226 @@ A framework-agnostic, fully customizable cookie consent banner compliant with 20
 
 ## Quick Start
 
-### NPM
+### Install from GitHub
+
+Since this package is not yet published on npm, install directly from the repository:
+
+```bash
+# Clone the repo
+git clone https://github.com/jjviscomi/universal-cookie-consent.git
+cd universal-cookie-consent
+
+# Install dependencies
+npm install
+
+# Build the library
+npm run build
+```
+
+The built files will be in `packages/core/dist/`:
+
+- `index.js` – ES module
+- `index.cjs` – CommonJS module
+- `index.iife.js` – Browser-ready IIFE (global `UniversalCookieConsent`)
+
+### Install via npm (once published)
 
 ```bash
 npm install universal-cookie-consent
 ```
 
+### Usage with ES Modules
+
 ```javascript
 import { CookieConsent } from 'universal-cookie-consent';
 
-const consent = new CookieConsent({
-  regions: ['US', 'EU'],
-  categories: {
-    necessary: { label: 'Necessary', required: true },
-    analytics: { label: 'Analytics' },
-    marketing: { label: 'Marketing' },
+const consent = CookieConsent.create({
+  position: 'bar-bottom',
+  categories: [
+    { id: 'necessary', label: 'Necessary', description: 'Essential cookies for basic site functionality.', required: true, enabled: true },
+    { id: 'analytics', label: 'Analytics', description: 'Help us understand how visitors interact with our site.', required: false, enabled: false },
+    { id: 'marketing', label: 'Marketing', description: 'Used to deliver relevant advertisements.', required: false, enabled: false },
+  ],
+  theme: {
+    primaryColor: '#4338ca',
+    backgroundColor: '#ffffff',
+    textColor: '#1e293b',
+    buttonColor: '#4338ca',
+    buttonTextColor: '#ffffff',
+  },
+  privacyPolicyUrl: 'https://example.com/privacy',
+  onConsentChange: (state) => {
+    console.log('Consent updated:', state.categories);
   },
 });
 
-consent.mount('#consent-container');
+await consent.init();
 ```
 
-### Script Tag
+### Usage with Script Tag (IIFE)
+
+Copy `packages/core/dist/index.iife.js` to your project, then:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/universal-cookie-consent@latest/dist/index.umd.js"></script>
+<script src="path/to/index.iife.js"></script>
 <script>
-  const consent = new window.CookieConsent({
-    regions: ['US'],
-    primaryColor: '#007bff',
+  var consent = UniversalCookieConsent.CookieConsent.create({
+    position: 'bar-bottom',
+    categories: [
+      { id: 'necessary', label: 'Necessary', description: 'Required for the site to work.', required: true, enabled: true },
+      { id: 'analytics', label: 'Analytics', description: 'Helps us improve the site.', required: false, enabled: false },
+    ],
+    theme: {
+      primaryColor: '#4338ca',
+      backgroundColor: '#ffffff',
+      textColor: '#1e293b',
+    },
   });
-  consent.mount('#consent-banner');
+
+  consent.init().then(function () {
+    // Banner is now rendered (if required for the user's region)
+    // To force the banner visible (e.g. for a demo or US users):
+    consent.showBanner();
+  });
 </script>
 ```
 
-### ES Module
+### Usage with npm link (for local development)
 
-```html
-<script type="module">
-  import { CookieConsent } from 'https://cdn.jsdelivr.net/npm/universal-cookie-consent@latest/dist/index.es.js';
+If you're working on another project and want to use your local build:
 
-  const consent = new CookieConsent({
-    regions: ['EU'],
-    cookieName: 'cookie_consent',
-  });
+```bash
+# In the universal-cookie-consent directory
+cd packages/core
+npm link
 
-  consent.mount('#consent-banner');
-</script>
+# In your other project
+npm link universal-cookie-consent
 ```
 
-## Configuration Example
+Then import normally:
 
 ```javascript
-const consent = new CookieConsent({
-  // Supported regions (auto-detect from timezone or set explicitly)
-  regions: ['EU', 'US', 'BR'],
+import { CookieConsent } from 'universal-cookie-consent';
+```
 
-  // Customizable categories
-  categories: {
-    necessary: {
-      label: 'Necessary Cookies',
-      description: 'Required for site functionality',
-      required: true,
-    },
-    functional: {
-      label: 'Functional Cookies',
-      description: 'Enhance user experience',
-      required: false,
-    },
-    analytics: {
-      label: 'Analytics Cookies',
-      description: 'Help us understand how you use our site',
-      required: false,
-    },
-    marketing: {
-      label: 'Marketing Cookies',
-      description: 'Used for targeted advertising',
-      required: false,
-    },
-    social: {
-      label: 'Social Media Cookies',
-      description: 'Enable social media features',
-      required: false,
-    },
+## Configuration
+
+```javascript
+const consent = CookieConsent.create({
+  // Position: 'bar-bottom' (default), 'bar-top', 'center', 'bottom-left', 'bottom-right'
+  position: 'bar-bottom',
+
+  // Cookie categories
+  categories: [
+    { id: 'necessary', label: 'Necessary', description: 'Required for the site to work.', required: true, enabled: true },
+    { id: 'functional', label: 'Functional', description: 'Enhance user experience.', required: false, enabled: false },
+    { id: 'analytics', label: 'Analytics', description: 'Help us understand usage.', required: false, enabled: false },
+    { id: 'marketing', label: 'Marketing', description: 'Used for targeted advertising.', required: false, enabled: false },
+  ],
+
+  // Theme customization
+  theme: {
+    primaryColor: '#4338ca',
+    backgroundColor: '#ffffff',
+    textColor: '#1e293b',
+    borderColor: '#e2e8f0',
+    buttonColor: '#4338ca',
+    buttonTextColor: '#ffffff',
+    secondaryButtonColor: '#f1f5f9',
+    secondaryButtonTextColor: '#334155',
+    borderRadius: '12px',
+    darkMode: false,
   },
 
-  // Customizable colors and theme
-  primaryColor: '#007bff',
-  accentColor: '#6c757d',
-  textColor: '#333333',
-  backgroundColor: '#ffffff',
+  // Translations (47 languages built in, or provide custom text)
+  translations: {
+    title: 'We value your privacy',
+    description: 'We use cookies to enhance your browsing experience.',
+    acceptAll: 'Accept All',
+    rejectAll: 'Reject All',
+    customise: 'Customise',
+    savePreferences: 'Save Preferences',
+    // ... see src/i18n/translations.ts for all keys
+  },
 
-  // Localization (English included by default)
-  language: 'en', // or auto-detect
+  // Language (default: 'en')
+  language: 'en',
+
+  // Privacy policy link
+  privacyPolicyUrl: 'https://example.com/privacy',
+
+  // Region detection (auto-detects by default)
+  autoDetectRegion: true,
 
   // Cookie storage options
-  cookieName: 'cookie_consent',
-  cookieExpiry: 12, // months
+  cookieName: '__uc_consent',
+  consentExpiry: 365, // days
+  cookieSameSite: 'Lax',
 
   // Google Consent Mode v2
-  enableGoogleConsentMode: true,
-  googleClientId: 'G-XXXXXXXXXX',
+  googleConsentMode: { enabled: true, dataLayerName: 'dataLayer' },
 
   // IAB TCF v2.2
-  enableIABTCF: true,
+  tcf: { enabled: false },
 
-  // GPC Detection
-  respectGlobalPrivacyControl: true,
-
-  // UI customization
-  position: 'bottom', // 'bottom', 'top', 'center'
-  animationDuration: 300,
+  // RTL support
+  rtl: false,
 
   // Callbacks
-  onConsentChange: (preferences) => {
-    console.log('Consent updated:', preferences);
-  },
-  onBannerMount: () => {
-    console.log('Banner mounted');
-  },
+  onConsentChange: (state) => console.log('Consent:', state),
+  onBannerOpen: () => console.log('Banner opened'),
+  onBannerClose: () => console.log('Banner closed'),
 });
 
-consent.mount('#app');
+await consent.init();
 ```
+
+## API
+
+### `CookieConsent.create(config)` → `CookieConsent`
+
+Factory method. Creates a new instance with the given configuration.
+
+### `consent.init()` → `Promise<void>`
+
+Initializes the consent manager. Detects the user's region, checks for saved consent, and renders the banner if required.
+
+### `consent.showBanner()` / `consent.hideBanner()`
+
+Manually show or hide the consent banner.
+
+### `consent.acceptAll()` / `consent.rejectAll()`
+
+Programmatically accept or reject all categories.
+
+### `consent.getConsent()` → `ConsentState | null`
+
+Returns the current consent state.
+
+### `consent.isCategoryAllowed(categoryId)` → `boolean`
+
+Checks whether a specific category has been consented to.
+
+### `consent.on(event, handler)` → `() => void`
+
+Registers an event listener. Events: `'updated'`, `'accepted'`, `'rejected'`, `'opened'`, `'closed'`. Returns an unsubscribe function.
+
+### `consent.resetConsent()`
+
+Clears saved consent and re-initializes the banner.
+
+### `consent.showFloatingButton()` / `consent.hideFloatingButton()`
+
+Shows/hides a floating button that lets users reopen the consent preferences.
+
+### `consent.export()` / `consent.exportCSV()`
+
+Exports the current consent state as JSON or CSV (for audit/compliance).
+
+### `consent.destroy()`
+
+Removes the banner and floating button from the DOM.
 
 ## 47 Supported Languages
 
@@ -201,45 +294,33 @@ Arabic, Afrikaans, Armenian, Belarusian, Bulgarian, Bengali, Bosnian, Catalan, C
 | Mobile Safari | Latest 2 versions |
 | Chrome Mobile | Latest 2 versions |
 
-## Google Consent Mode v2 Integration
+## Development
 
-Automatically syncs with Google's consent mode for analytics and advertising:
+```bash
+# Install dependencies
+npm install
 
-```javascript
-const consent = new CookieConsent({
-  enableGoogleConsentMode: true,
-  googleClientId: 'G-XXXXXXXXXX',
-});
+# Build the core library
+npm run build
+
+# Run unit tests (433 tests)
+npm run test
+
+# Run Playwright e2e tests (69 tests)
+npm run test:e2e
+
+# Type check
+npm run typecheck
+
+# Run the docs site locally
+npm run docs:dev
 ```
-
-This ensures your Google Analytics and ads respect user consent preferences.
-
-## IAB TCF v2.2 Compliance
-
-Full support for the Interactive Advertising Bureau's Transparency & Consent Framework:
-
-```javascript
-const consent = new CookieConsent({
-  enableIABTCF: true,
-});
-```
-
-## Bundle Size
-
-- **Minified:** ~14.2KB
-- **Gzip:** ~5.8KB
-- **No external dependencies** for core functionality
-- Optional integrations available for advanced features
 
 ## Documentation
 
 For comprehensive documentation, examples, and API reference, visit:
 
-- **Main Docs:** https://jjviscomi.github.io/universal-cookie-consent
-- **API Reference:** https://jjviscomi.github.io/universal-cookie-consent/docs/api
-- **Configuration Guide:** https://jjviscomi.github.io/universal-cookie-consent/docs/configuration
-- **Examples:** https://jjviscomi.github.io/universal-cookie-consent/docs/examples
-- **Regulations Guide:** https://jjviscomi.github.io/universal-cookie-consent/docs/regulations
+https://jjviscomi.github.io/universal-cookie-consent
 
 ## IMPORTANT: DISCLAIMER
 
@@ -251,29 +332,17 @@ This software is a technical tool designed to help manage cookie consent. It is 
 - Assume **NO LIABILITY** for the use or misuse of this software
 - Do **NOT** provide legal advice or guarantee regulatory compliance
 
-**You are SOLELY RESPONSIBLE** for:
-- Ensuring your use of this software complies with all applicable laws
-- Obtaining legal counsel in your jurisdiction
-- Verifying compliance with regulations relevant to your use case
-- Keeping your privacy policies and disclosures up-to-date
-- Implementing additional measures required by law
-
-The privacy regulatory landscape is constantly evolving. You must independently verify that your implementation meets your jurisdiction's requirements. Consult with qualified legal counsel before deploying this software in a production environment.
+**You are SOLELY RESPONSIBLE** for ensuring your use of this software complies with all applicable laws. Consult with qualified legal counsel before deploying in production.
 
 See [DISCLAIMER.md](./DISCLAIMER.md) for the full legal disclaimer.
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on:
-- Reporting bugs
-- Suggesting features
-- Development setup
-- Submitting pull requests
-- Adding translations
+Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
 ## Code of Conduct
 
-This project adheres to the Contributor Covenant. See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) for details.
+This project adheres to the Contributor Covenant. See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 
 ## Security
 
